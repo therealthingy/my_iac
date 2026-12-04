@@ -103,11 +103,15 @@
 
     - name: Network config
       block:
-        # VERIFY: `networkctl status`
+        # VERIFY:
+        #   - Daemon itself: `systemctl status` {`systemd-networkd`,`networking`,`network-manager`} -> Active ?!
+        #   - IF: `networkctl` {`list`,`status <interface>`}
+        #   - `netplan status <interface>`
         - ansible.builtin.template:
             src: if--netplan_rules.yaml.j2 # TODO: INLINE ONCE SUPPORTED BY MODULE
             dest: /etc/netplan/999-server_if.yaml
             mode: 0600
+
         ## NOTE: IPv6:
         ##   - `net.ipv6.conf.<interface>.temp_valid_lft`:  Default: 604800 (7 days)
         ##   - `   "        "            .temp_prefered_lft`: Default: 86400 (1 day)
@@ -117,6 +121,21 @@
         #    name: 'net.ipv6.conf.{{ pif.if_name }}.temp_valid_lft'   # Otherwise ULA gets removed ??
         #    value: 129600
         #    state: present
+
+        # Make sure NetworkManager doesn't interfere w/ systemd-networkd
+        - name: Check if NetworkManager is installed
+          ansible.builtin.shell:
+            cmd: dpkg-query -l network-manager
+          failed_when: false
+          changed_when: false
+          register: result_networkmgr_installed
+          become: false
+        - name: Block interface from being managed by NetworkManager
+          ansible.builtin.template:
+            src: if--network_manager-blacklist.conf.j2
+            dest: /etc/NetworkManager/conf.d/10-globally-managed-devices.conf
+            mode: 0600
+          when: result_networkmgr_installed.rc == 0
       notify: Applying Netplan Configuration
       when: "pif is defined"
 
