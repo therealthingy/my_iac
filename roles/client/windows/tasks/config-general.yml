@@ -18,7 +18,7 @@
 - name: Set Windows description, owner & organization
   ansible.windows.win_computer_description:
    description: "{{ win_host_desc | default('') }}"
-   owner: win_host_owner
+   owner: "{{ win_host_owner }}"
    #organization: "{{ win_host_orga | default('') }}"
   register: result
 
