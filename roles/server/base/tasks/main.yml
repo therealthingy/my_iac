@@ -104,7 +104,7 @@
     - name: Network config
       block:
         # VERIFY:
-        #   - Daemon itself: `systemctl status` {`systemd-networkd`,`networking`,`network-manager`} -> Active ?!
+        #   - Daemon itself: `systemctl status` {`systemd-networkd`,`ifupdown` (`networking` service),`network-manager`} -> Active ?!
         #   - IF: `networkctl` {`list`,`status <interface>`}
         #   - `netplan status <interface>`
         - ansible.builtin.template:

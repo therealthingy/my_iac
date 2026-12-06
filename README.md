@@ -2,15 +2,17 @@
 
 ## TODOs
 ### Windows
+- TODO: SSH hardening
+
+- Add settings from: Shutup10
+
+- Set Standby settings
+
 - DefaultUser:
   - Wrapper 4 DefaultUser 2 dedup code
   - Consider using it 4 all "HKCU:" settings
 
-- Add settings from: Shutup10
-
 - File extension associations
-
-- docs: how2 Local exec ?!
 
 - Settings:
   - Start menu: Unpin "Pinned" bloat (WhatsApp, LinkedIn, etc.)

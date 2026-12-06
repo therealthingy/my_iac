@@ -31,7 +31,8 @@
             # Disable password login:
             - key: "PasswordAuthentication"
               value: "no"
-            - key: "ChallengeResponseAuthentication"
+            # Disable  “keyboard-interactive” login (can still prompt the user 4 a pw using PAM EVEN IF `PasswordAuthentication` is set 2 "no")
+            - key: "KbdInteractiveAuthentication"
               value: "no"
             # Enable/Disable X11 forwarding:
             - key: "X11Forwarding"

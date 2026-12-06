@@ -1,0 +1,31 @@
+---
+- name: "SSH: Set default shell 2 PowerShell"
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\OpenSSH
+    name: DefaultShellCommandOption
+    data: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+
+- name: Hardening
+  block:
+    - name: Update config file
+      community.windows.win_lineinfile:
+        path: C:\ProgramData\ssh\sshd_config
+        regexp: "^#?{{ common_ssh_item.key }}"
+        line: "{{ common_ssh_item.key }} {{ common_ssh_item.value }}"
+      with_items:
+        # Disable root login:
+        - key: "PermitRootLogin"
+          value: "no"
+        # Enable public key authentication:
+        - key: "PubkeyAuthentication"
+          value: "yes"
+        # Disable password login:
+        - key: "PasswordAuthentication"
+          value: "no"
+        # Disable  “keyboard-interactive” login (can still prompt the user 4 a pw using PAM EVEN IF `PasswordAuthentication` is set 2 "no")
+        - key: "KbdInteractiveAuthentication"
+          value: "no"
+      loop_control:
+        loop_var: common_ssh_item
+
+# TODO: Restart daemon

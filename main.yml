@@ -6,13 +6,6 @@
       tags:
         - common
 
-# --  "HW specific"  --
-- hosts: hw_specific
-  roles:
-    - role: hw_specific
-      tags:
-        - hw_specific
-
 # --  "System specific"  --
 - hosts: clients_devel, clients_media, clients_workstation
   roles:
@@ -78,3 +71,10 @@
         - containers
   tags:
     - home_server
+
+# --  "HW specific"  --
+- hosts: hw_specific
+  roles:
+    - role: hw_specific
+      tags:
+        - hw_specific
