@@ -1,19 +1,15 @@
 ---
 # SEE ALSO: https://github.com/stkrzysiak/windows-playbook-scoop/blob/master/tasks/taskbar.yml
 
-- name: Start menu alignment
-  include_tasks: reg_hkcu_default_user.yml
+- include_tasks: reg_hkcu_default_user.yml
   vars:
     reg_hkcu_keys:
+      # Start menu alignment
       - path_wo_hkcu: Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
         name: TaskbarAl
         data: 0  # 0 = Left-aligned, 1 = Center-aligned
         type: dword
-
-- name: Disable search box
-  include_tasks: reg_hkcu_default_user.yml
-  vars:
-    reg_hkcu_keys:
+      # Hide search box          TODO: Does NOT WORK 4 newly created users ?!1
       - path_wo_hkcu: Software\Microsoft\Windows\CurrentVersion\Search
         name: SearchboxTaskbarMode
         data: 0
@@ -26,6 +22,7 @@
     data: 0  # `0` = left, `1` = top, `2` = right, `3` = bottom
     type: dword
     state: present
+  when: ansible_facts['virtualization_role'] == 'guest'
 
 - name: "[VM] Small Taskbar items"
   ansible.windows.win_regedit:
@@ -34,6 +31,7 @@
     data: 1
     type: dword
     state: present
+  when: ansible_facts['virtualization_role'] == 'guest'
 
 # TODO: Broken …
 #- name: Set shortcuts

@@ -21,3 +21,11 @@
 #    data: 1
 #    type: dword
 #    state: present
+
+- name: Disable local account password reset questions
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
+    name: NoLocalPasswordResetQuestions
+    data: 1
+    type: dword
+    state: present

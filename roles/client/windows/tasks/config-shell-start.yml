@@ -17,11 +17,9 @@
         data: 0
         type: dword
 
-- name: Default pinned apps
-  block:
-    - ansible.windows.win_file:
-        path: C:\Users\Default\AppData\Local\Microsoft\Windows\Shell
-        state: directory
-    - ansible.windows.win_copy:
-        src: files/shell-start-LayoutModification.json
-        dest: C:\Users\Default\AppData\Local\Microsoft\Windows\Shell\LayoutModification.json
+- name: (Bloat) Set pinned apps list via Start Menu policy                 # TODO: Doesn't work ?!
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer
+    name: ConfigureStartPinsJSON
+    data: '{"applyOnce":true,"pinnedList":[{ "desktopAppLink": "%ALLUSERSPROFILE%\\Microsoft\\Windows\\Start Menu\\Programs\\Microsoft Edge.lnk" },{ "desktopAppLink": "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\File Explorer.lnk" },{ "packagedAppId": "Microsoft.WindowsTerminal_8wekyb3d8bbwe!App" }]}'
+    type: string
