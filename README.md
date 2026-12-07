@@ -2,24 +2,27 @@
 
 ## TODOs
 ### Windows
-- TODO: SSH hardening
+- SW:
+  - FF settings:
+    - Do not restore tabs                         !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    - Vertical tabs
+  - Brave global installation
+
+- SSH hardening
 
 - Add settings from: Shutup10
 
 - Set Standby settings
 
+- Start menu: Unpin "Pinned" bloat (WhatsApp, LinkedIn, etc.)
+
+- File extension associations
+
 - DefaultUser:
   - Wrapper 4 DefaultUser 2 dedup code
   - Consider using it 4 all "HKCU:" settings
 
-- File extension associations
-
-- Settings:
-  - Start menu: Unpin "Pinned" bloat (WhatsApp, LinkedIn, etc.)
-  - Disable Windows recommendations
-
-- SW:
-  - Brave global installation
+- OPTIONAL SW:
   - Microsoft Office Professional Plus 2021 - de-de + en-us lang pack
   - EPSON Scan
   - SyncTrayzor
@@ -27,17 +30,13 @@
 
 ### GENERAL
 - `.zshrc`:
-  - clipbrd aliases:
-    - GNU/Linux support
-    - Sanitize filename  (TODO: `detox` doesn't work on strings)
-
   - `video-trim_keep` fct.:
     - FIX !!!!!!!!!!!!!!!!!!!!11!!1!1111
     - allow omitting hours
     - validate: monotonically increasing
     - preview option ?!?
 
-- Firefox:
+- Firefox settings:
   ```
   extensions:
       # URL on addons.mozilla.org
@@ -176,17 +175,12 @@
   Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
   ```
 
-- grub:
-  - cmdline:  disable all cpu mitigations `mitigations=off`  (https://unix.stackexchange.com/a/554922)
-    - grep . /sys/devices/system/cpu/vulnerabilities/*
-  - server role: `preempt=none`    (merge w/ rpi)
-- HELIX LSPs
+- grub: server role: `preempt=none`    (merge w/ rpi)
+
 - install [git-crypt](https://github.com/AGWA/git-crypt/blob/master/INSTALL.md)
     PROBLEM: openssl1.x
-- FIX mute audio
-- GNome Extensions ??
+
 - RPI: Replace [`timeshift-autosnap-apt`](https://github.com/wmutschl/timeshift-autosnap-apt/tree/main) w/ [`apt-btrfs-snapshot`](https://packages.ubuntu.com/search?keywords=apt-btrfs)
-- ( make sure WAYLAND (`echo $XDG_SESSION_TYPE`) )
 
 
 #### Darwin
@@ -218,38 +212,7 @@
   - Go 2 System Preferences, *Security & Privacy*, *Privacy tab*, go 2 *Developer Tools* & enable it
 
 - APP settings:
-  ```
-  ch.sudo.cyberduck, com.colliderli.iina, com.ranchero.NetNewsWire-Evergreen, org.wireshark.Wireshark, org.videolan.vlc, net.freemacsoft.AppCleaner:
-    SUAutomaticallyUpdate: false
-    SUEnableAutomaticChecks: false
-
-  org.tempel.prefseditor:
-    SUEnableAutomaticChecks
-
-  net.tunnelblick.tunnelblick:
-    updateCheckAutomatically
-    SUEnableAutomaticChecks
-
-  de.pascalbraband.SlidePilot:
-    SUEnableAutomaticChecks
-    SUSendProfileInfo
-
-  com.samscott.maestral / com.samscott.maestral-cocoa, com.soggywaffles.paintbrush:
-    SUEnableAutomaticChecks
-
-  com.readdle.PDFExpert-Mac:
-    SUAutomaticallyUpdate
-
-  com.ranchero.NetNewsWire-Evergreen:
-    openInBrowserInBackground: No
-
-  com.googlecode.iterm2:
-    PromptOnQuit: No
-    PrefsCustomFolder: /Users/gary/.config/iterm2/
-    SUSendProfileInfo
-  ```
-
-  - ADD VLC config  (stored in : `~/Library/Preferences/org.videolan.vlc`)
+  - ADD VLC config  (stored in : `~/Library/Preferences/org.videolan.vlc/vlcrc`)
 
 - Install X11
 
@@ -257,17 +220,10 @@
 
 
 ### *client-devel*
-- Not idempotent ISSUE:
-   - Firefox settings after restart
-   - TASK [petermosmans.customize-gnome : Download GNOME Shell extensions]
 - Consider switching all apps to flatpak  (EVENTUALLY firefox, vscodium)
 
 
 ### *server*
-- TODO: tailscale:
-  - INSTALL: https://tailscale.com/kb/1031/install-linux
-  - ~~Configure as exit node +~~ enable ssh: `sudo tailscale up --advertise-exit-node[=false] --ssh[=true]`
-
 - !!!!!!!!!!!!!!!!!!!     Add restricted `www` user     !!!!!!!!!!!!!!!!!!!
 - **SECURITY**: https://christitus.com/linux-security-mistakes/  (Fail2ban)
 
@@ -276,52 +232,94 @@
 - **SSO**: [authentik](https://goauthentik.io/)
   - "highly recommend using SAML2 or OIDC when possible, LDAP should only be used as a fallback"
 
-- **Backup** via borg: https://github.com/borgbackup/borg/issues/4532, https://linuxtut.com/en/d34053037468488eacab/
-
-- **Switch Notifications to a service**  (e.g., by using https://github.com/caronc/apprise)
-
 - pihole + unbound: DNS over TLS
   - https://git.bln41.win/b30/pudc/src/branch/main/docker-compose.yml
   - https://hub.docker.com/r/klutchell/unbound
   - https://github.com/pi-hole/docker-pi-hole#environment-variables
 
+- **Backup** via borg: https://github.com/borgbackup/borg/issues/4532, https://linuxtut.com/en/d34053037468488eacab/
+
+
 
 ## "Usage"
 ### PRE Ansible Setup Steps
+#### ANSIBLE HOST
 - Install:
   ```shell
   pipx install ansible
   ansible-galaxy install -r requirements.yml      # "dependencies" 4 playbook
   ```
 
-- OPTIONAL: Add own systems to be managed in dedicated local inventory:
-  - `cp inventory.yml ~/.ansible-inventory.yml`
-  - **New system** &mdash; Initial setup steps   (see also: https://stackoverflow.com/questions/34333058/ansible-change-ssh-port-in-playbook):
-    - (0.) Distro specific "preps":
-      - Ubuntu (non Server): **`sudo apt install -y ssh`**
-      - Debian: **`su` &rarr; `apt install sudo  &&  /sbin/usermod -aG sudo <username>  &&  /sbin/reboot`**
-    - (1.) SSH login for Ansible:
-      - (1.1.) Generate new ssh key using custom script `ssh-key_generate` (which adds entry automatically to `.ssh/config`)
-      - (1.2.) Add `HostNamne <hostname>`
-      - (1.3.) Copy new key to new system: **`ssh-copy-id -i ~/.ssh/<identity-file>.pub <user>@<ip>`**
-      - (1.4.) IF SSH PORT SHALL BE CHANGED: Add AFTER initial ansible run: `Port 2233`
+- OPTIONAL: Add own systems to be managed in dedicated local inventory: `cp inventory.yml ~/.ansible-inventory.yml`
 
-- 4 WINDOWS clients:
-  - Install OpenSSH:
-    - https://github.com/PowerShell/Win32-OpenSSH/wiki/Install-Win32-OpenSSH
-    - https://docs.ansible.com/projects/ansible-core/2.17/os_guide/windows_setup.html#windows-ssh-setup
+#### GNU/Linux clients
+- (0.) Distro specific "preps":
+  - Debian: **`su` &rarr; `apt install sudo  &&  /sbin/usermod -aG sudo <username>  &&  /sbin/reboot`**
+  - Ubuntu (non Server): **`sudo apt install -y ssh`**
 
-- ISSUEs / WORKAROUNDs:
-  - UBUNTU SERVER -- **extend lvm** (if formatted incorrect):
+- (1.) SSH login 4 Ansible:
+  - (1.1.) Generate new ssh key using custom script `ssh-key_generate` (which adds entry automatically to `.ssh/config`)
+  - (1.2.) Add `HostNamne <hostname>`
+  - (1.3.) Copy new key to new system: **`ssh-copy-id -i ~/.ssh/<identity-file>.pub <user>@<ip>`**
+  - (1.4.) IF SSH PORT SHALL BE CHANGED: Add AFTER initial ansible run: `Port 2233`
+
+- MISC:
+  - LUKS+dracut:
+    - `sudo apt install --no-install-recommends dracut`
+      NOTE: `lvm2` is required when installed on LVM
+    - `sudo apt purge initramfs-tools`
+    - Add `/etc/dracut.conf.d/10-luks.conf`:
+      ```
+      install_items+=" /etc/crypttab "
+      add_device+=" /dev/disk/by-uuid/8820747e-c23f-4e29-849f-75994cd1cf12 "   # UUID from `/etc/crypttab`
+      add_dracutmodules+=" systemd crypt "
+      ```
+    - OPTIONAL:
+      - TODO: [`dracut-sshd`](https://github.com/gsauthof/dracut-sshd.):
+        - sudo apt install -y dracut-network     # NOTE: `systemd-network0d
+        ` must also be installed …
+        - `/etc/systemd/network/90-dracut-luks-sshd.network`:
+          ```
+          [Match]
+          Name=enp2s0
+
+          [Network]
+          DHCP=ipv4
+          ```
+        - `/etc/dracut.conf.d/11-luks_sshd.conf`:
+          ```
+          install_items+=" /etc/systemd/network/90-dracut-luks-sshd.network "
+          add_dracutmodules+=" systemd-networkd "
+          ```
+        - `sudo cp ~/.ssh/authorized_keys /etc/dracut-sshd/authorized_keys`
+        - `git clone https://github.com/gsauthof/dracut-sshd.git /tmp/1234`
+        - `cp -ri /tmp/1234/46sshd /usr/lib/dracut/modules.d`
+    - `sudo dpkg-reconfigure linux-image-$(uname -r)`
+    - VERIFY:
+      - `sudo lsinitrd -m`
+      - ( `sudo bootctl status` )
+      - ( `sudo bootctl list` )
+
+  - ( UBUNTU SERVER -- **extend lvm** (if formatted incorrect): )
     ```bash
     sudo  lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
     sudo resize2fs /dev/mapper/ubuntu–vg-ubuntu–lv
     ```
-  - WORKAROUND 4 OOBE **Windows M$ Account**:
-    ```
-    Shift+F10
-    start ms-cxh:localonly
-    ```
+
+#### WINDOWS clients
+- WORKAROUND 4 OOBE **Windows M$ Account**:
+  ```
+  Shift+F10
+  start ms-cxh:localonly
+  ```
+
+- Install OpenSSH:
+  - https://github.com/PowerShell/Win32-OpenSSH/wiki/Install-Win32-OpenSSH
+    - `winget install "openssh preview"`
+    - `New-NetFirewallRule -Name sshd -DisplayName 'OpenSSH Server (sshd)' -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22`
+    - `ssh-copy-id -i ~/.ssh/<identity-file>.pub <user>@<ip>`
+  - https://docs.ansible.com/projects/ansible-core/2.17/os_guide/windows_setup.html#windows-ssh-setup
+
 
 ### RUN Playbook
 - Mac only user-wide settings: `ansible-playbook -i ~/.ansible-inventory.yml  ~/Documents/devel/my_iac/main.yml --limit local_mac, --tags user_config,`
@@ -370,8 +368,8 @@
     - Command -> "Sync Settings: Open the repository settings"
     - `path: ~/.config/vscodium`
   - *Firefox*:
-    - Go to [about:profiles](about:profiles) and *Launch profile in new browser* for 'default'
-    - Open [about:profiles](about:profiles) again in a new browser window & delete the other profile, including data
+    - Go to [`about:profiles`](about:profiles) and *Launch profile in new browser* for 'default'
+    - Open [`about:profiles`](about:profiles) again in a new browser window & delete the other profile, including data
     - Allow extensions
     - Right click on Bookmarks bar &rarr; *Manage bookmarks* &rarr; *Import and Backup* &rarr; *Restore* &rarr; *Choose File* &rarr; Select the hidden firefox default bookmarks file
     - Cleanup &mldr;
