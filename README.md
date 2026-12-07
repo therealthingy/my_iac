@@ -274,9 +274,10 @@
       add_device+=" /dev/disk/by-uuid/8820747e-c23f-4e29-849f-75994cd1cf12 "   # UUID from `/etc/crypttab`
       add_dracutmodules+=" systemd crypt "
       ```
+
     - OPTIONAL:
-      - TODO: [`dracut-sshd`](https://github.com/gsauthof/dracut-sshd.):
-        - sudo apt install -y dracut-network     # NOTE: `systemd-network0d
+      - TODO:[`dracut-sshd`](https://github.com/gsauthof/dracut-sshd.):
+        - `sudo apt install -y dracut-network`     # NOTE: `systemd-network0d
         ` must also be installed …
         - `/etc/systemd/network/90-dracut-luks-sshd.network`:
           ```
@@ -294,7 +295,9 @@
         - `sudo cp ~/.ssh/authorized_keys /etc/dracut-sshd/authorized_keys`
         - `git clone https://github.com/gsauthof/dracut-sshd.git /tmp/1234`
         - `cp -ri /tmp/1234/46sshd /usr/lib/dracut/modules.d`
+
     - `sudo dpkg-reconfigure linux-image-$(uname -r)`
+
     - VERIFY:
       - `sudo lsinitrd -m`
       - ( `sudo bootctl status` )
