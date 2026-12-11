@@ -276,7 +276,7 @@
       ```
 
     - OPTIONAL:
-      - TODO:[`dracut-sshd`](https://github.com/gsauthof/dracut-sshd.):
+      - ( TODO:[`dracut-sshd`](https://github.com/gsauthof/dracut-sshd.): )
         - `sudo apt install -y dracut-network`     # NOTE: `systemd-network0d
         ` must also be installed …
         - `/etc/systemd/network/90-dracut-luks-sshd.network`:

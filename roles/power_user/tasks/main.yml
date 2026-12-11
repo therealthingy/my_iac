@@ -136,6 +136,16 @@
         state: present
       become: true
       when: ansible_facts.os_family != 'Darwin'
+    # `fwupdmgr {refresh --force,get-updates}`
+    - name: "[Debian/Ubuntu]"
+      ansible.builtin.apt:
+        name: fwupd
+        state: present
+      become: true
+      when:
+        - ansible_facts.os_family != 'Darwin'
+        - hw_is_rpi == False
+        - "hw_hypervisor is not defined or not hw_hypervisor"
     - name: "[Ubuntu]"
       ansible.builtin.apt:
         name:
@@ -143,33 +153,6 @@
         state: present
       become: true
       when: ansible_facts.distribution == 'Ubuntu'
-
-    - name: Ansible
-      block:
-        - name: Install package
-          community.general.pipx:
-            name: "{{ pip_package }}" # ( On ansible host: Doesn't actually make sense as it MUST already be installed … )
-            state: latest
-            install_deps: true
-            executable: pipx
-          with_items:
-            # MISC. tools
-            - ansible
-          loop_control:
-            loop_var: pip_package
-        - name: Inject linter
-          community.general.pipx:
-            name: "{{ package.name }}"
-            state: inject
-            inject_packages: "{{ package.packages }}"
-            executable: pipx
-          with_items:
-            - name: "ansible"
-              packages: ["ansible-lint[yamllint]"]
-          loop_control:
-            loop_var: package
-      become: false
-      when: "hw_hypervisor is not defined or not hw_hypervisor"
 
 - name: Privacy tools
   block:
