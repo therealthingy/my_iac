@@ -214,12 +214,9 @@
       become: false
       when: ansible_facts.os_family == 'Darwin'
 
-    - name: "[Debian/Ubuntu] ~~Install flatpak packages~~" # TODO: Add mac counterparts & check whether VM
-      ## Too buggy (https://github.com/flathub/com.brave.Browser/issues?q=is%3Aopen+is%3Aissue), hence we use the native package
-      #community.general.flatpak:
-      #  name:
-      #    - com.brave.Browser
-      #  state: present
+- name: Brave
+  block:
+    - name: "[Debian/Ubuntu] Prepare 4 install"
       block:
         - name: Brave - Add apt signing key & repo
           ansible.builtin.deb822_repository:
@@ -233,11 +230,13 @@
           ansible.builtin.apt:
             update_cache: true
           when: brave_repo_added.changed == True
-        - name: Brave - Install it
-          ansible.builtin.package:
-            name: brave-browser
       become: true
       when: ansible_facts.os_family != 'Darwin'
+    #
+    - name: "[Darwin / Debian/Ubuntu] Install"
+      ansible.builtin.package:
+        name: brave-browser
+      become: "{{ package_manager_become }}"
 
 - name: Install security related stuff
   block:

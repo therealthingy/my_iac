@@ -16,8 +16,7 @@
 
     - name: "[Darwin / Debian/Ubuntu]"
       ansible.builtin.package:
-        name:
-          - pipx
+        name: pipx
       become: "{{ package_manager_become }}"
   become: true
 

@@ -136,11 +136,11 @@ bloatware:
   - Microsoft.WindowsFeedbackHub
   - Microsoft.WindowsMaps
   - Microsoft.WindowsSoundRecorder
-  - Microsoft.Xbox
-  - Microsoft.Xbox.TCUI
-  - Microsoft.XboxApp
-  - Microsoft.XboxGameOverlay
-  - Microsoft.XboxSpeechToTextOverlay
+  #- Microsoft.Xbox
+  #- Microsoft.Xbox.TCUI
+  #- Microsoft.XboxApp
+  #- Microsoft.XboxGameOverlay
+  #- Microsoft.XboxSpeechToTextOverlay
   #- Microsoft.XboxIdentityProvider
   #- Microsoft.XboxGamingOverlay
   #- Microsoft.XboxGameCallableUI

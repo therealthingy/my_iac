@@ -1,21 +1,17 @@
 # Ansible Playbook 4 setting up my machines
 
 ## TODOs
-    - restore ms-gamebar, etc
-    - Change keyboard layout
-
 ### Windows
-- SW:
-  - FF settings:
-    - Do not restore tabs     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    - Vertical tabs
-  - Brave global installation
+- "This app has been blocked"
+- Set Standby settings
+
+- CONFIG  FF settings:
+  - Do not restore tabs     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  - Vertical tabs
 
 - SSH hardening
 
 - Add settings from: Shutup10
-
-- Set Standby settings
 
 - Start menu: Unpin "Pinned" bloat (WhatsApp, LinkedIn, etc.)
 
@@ -25,9 +21,11 @@
   - Wrapper 4 DefaultUser 2 dedup code
   - Consider using it 4 all "HKCU:" settings
 
+- SW:
+  - Brave global installation
+
 - OPTIONAL SW:
   - Microsoft Office Professional Plus 2021 - de-de + en-us lang pack
-  - EPSON Scan
   - SyncTrayzor
 
 

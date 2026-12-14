@@ -7,5 +7,5 @@
 # Check: `about:policies`
 - name: Firefox - Deploy policies
   ansible.windows.win_copy:
-    src: ../../base/files/firefox-policies.json
+    src: "{{ playbook_dir }}/roles/client/base/files/firefox-policies.json"
     dest: C:\Program Files\Mozilla Firefox\distribution\policies.json

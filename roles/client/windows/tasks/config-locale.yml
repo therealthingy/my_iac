@@ -21,4 +21,6 @@
     - { name: 'sShortDate', data: 'M/d/yyyy' }
     - { name: 'sLongDate', data: 'dddd, MMMM d, yyyy' }
 
+# TODO: Set Keyboard layout (https://github.com/ansible-collections/ansible.windows/issues/938)
+
 # TODO: Set language 2 english
