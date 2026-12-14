@@ -183,6 +183,10 @@
 - APP settings:
   - ADD VLC config  (stored in : `~/Library/Preferences/org.videolan.vlc/vlcrc`)
 
+- TODO: Ctrl-Shift-T New Terminal shortcut:
+  - *System Settings* -> *Keyboard* (in the left sidebar) -> *Keyboard Shortcuts...* -> *Services* -> *Files and Folders* -> check *New Terminal at Folder* -> double click on *none* and enter *Control + Shift + T*
+  - TODO: Use different Terminal app
+
 - 2-be-un-/installed SW:
   - X11
   - https://github.com/Lymphatus/caesium-image-compressor  (once stable)

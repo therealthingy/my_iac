@@ -1070,7 +1070,6 @@
   loop_control:
     loop_var: workflow_file
   with_items:
-    - "Clean LaTeX Junk.workflow"
     - "Combine PDFs.workflow"
     - "Convert PDFs to images.workflow"
     - "MP4 to MP3.workflow"
