@@ -1,0 +1,88 @@
+--
+-- {{ ansible_managed }}
+--
+
+local wezterm = require 'wezterm'
+local config = wezterm.config_builder()
+
+local act = wezterm.action
+
+
+---------------------------------------------------------------
+---------------------------------------------------------------
+
+-------------
+-- Appearance
+-------------
+config.color_scheme = 'Catppuccin Mocha' -- ALTERNATIVES: 'Gruvbox Dark (Gogh)', 'Tokyo Night'
+config.font = wezterm.font('JetBrains Mono', { weight = 'Medium' })
+config.font_size = 13.0
+
+config.hide_tab_bar_if_only_one_tab = true
+
+--config.use_fancy_tab_bar = false
+
+config.window_padding = { left = 10, right = 10, top = 10, bottom = 10 }
+
+config.audible_bell = 'Disabled'
+
+-- ( macOS LiquidGlass )
+config.window_background_opacity = 0.95
+config.macos_window_background_blur = 20
+
+
+--------------------------
+-- Behavior / "Ergonomics"
+--------------------------
+config.scrollback_lines = 10000
+
+config.window_close_confirmation = 'NeverPrompt'  -- AlwaysPrompt
+
+config.front_end = 'WebGpu' -- Use Apple Metal
+
+-- macOS Option Key Fix
+--   Make Left Option send standard Alt/Meta codes (e.g., Option+B/F to jump words)
+config.send_composed_key_when_left_alt_is_pressed = false
+--   Keep Right Option available 4 typing special characters (like @, €, or umlauts)
+config.send_composed_key_when_right_alt_is_pressed = true
+
+-- Links: Prevent accidental clicks by requiring Cmd + Click 2 open
+config.mouse_bindings = {
+  {
+    event = { Up = { streak = 1, button = 'Left' } },
+    mods = 'NONE',
+    action = act.CompleteSelection 'ClipboardAndPrimarySelection',
+  },
+  {
+    event = { Up = { streak = 1, button = 'Left' } },
+    mods = 'SUPER', -- 'SUPER' is the Command (⌘) key on macOS
+    action = act.OpenLinkAtMouseCursor,
+  },
+  {
+    event = { Down = { streak = 1, button = 'Left' } },
+    mods = 'SUPER',
+    action = act.Nop,
+  },
+}
+
+-- Pane Splits & Navigation (Leader: Ctrl+B)
+config.leader = { key = 'b', mods = 'CTRL', timeout_milliseconds = 1000 }
+config.keys = {
+  -- Split panes (Ctrl+A then | or -)
+  { key = '|', mods = 'LEADER|SHIFT', action = act.SplitHorizontal { domain = 'CurrentPaneDomain' } },
+  { key = '-', mods = 'LEADER', action = act.SplitVertical { domain = 'CurrentPaneDomain' } },
+  -- Navigate panes with Vim keys (Ctrl+A then h/j/k/l)
+  { key = 'h', mods = 'LEADER', action = act.ActivatePaneDirection 'Left' },
+  { key = 'j', mods = 'LEADER', action = act.ActivatePaneDirection 'Down' },
+  { key = 'k', mods = 'LEADER', action = act.ActivatePaneDirection 'Up' },
+  { key = 'l', mods = 'LEADER', action = act.ActivatePaneDirection 'Right' },
+  -- Mac-friendly word navigation w/ Left Option + Left/Right Arrow
+  { key = 'LeftArrow', mods = 'OPT', action = act.SendString '\x1bb' },
+  { key = 'RightArrow', mods = 'OPT', action = act.SendString '\x1bf' },
+}
+
+---------------------------------------------------------------
+---------------------------------------------------------------
+
+
+return config

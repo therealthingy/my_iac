@@ -89,41 +89,17 @@
       become: false
       when: ansible_facts.os_family == 'Darwin'
 
-- name: "[Darwin] iTerm"
+- name: "[Darwin] WezTerm"
   block:
-    - name: Install # TODO: Add flatpak counterparts 4 linux & check whether VM
+    - name: Install
       community.general.homebrew_cask:
         # Development
-        name: iterm2
+        name: wezterm
         state: latest
-    - name: "Apps: config"
-      block:
-        - name: Create dir
-          ansible.builtin.file:
-            path: "/{{ os_homedir }}/{{ user.name }}/.config/iterm2"
-            state: directory
-            owner: "{{ user.name }}"
-            group: "{{ user.group_name }}"
-            mode: 0755
-        - name: Copy config
-          ansible.builtin.copy:
-            src: apps/com.googlecode.iterm2.plist
-            dest: "/{{ os_homedir }}/{{ user.name }}/.config/iterm2/com.googlecode.iterm2.plist"
-            mode: 0644
-        - name: Set config
-          community.general.osx_defaults:
-            domain: com.googlecode.iterm2
-            key: "{{ item.key }}"
-            type: "{{ item.type }}"
-            value: "{{ item.value }}"
-            state: present
-          with_items:
-            - key: "PrefsCustomFolder"
-              value: "/{{ os_homedir }}/{{ user.name }}/.config/iterm2/"
-              type: "string"
-            - key: "LoadPrefsFromCustomFolder"
-              value: "true"
-              type: "bool"
+    - name: Config
+      ansible.builtin.template:
+        src: wezterm.lua.j2
+        dest: "/{{ os_homedir }}/{{ user.name }}/.wezterm.lua"
   when: ansible_facts.os_family == 'Darwin'
   become: false
 
