@@ -47,7 +47,7 @@
     - name: Set hostname
       # GNU/LINUX:
       #   TEMPORARILY: `hostname demo.example.com`
-      #   PERSISTENT:  `hostnamectl set-hostname server1.example.com`
+      #   PERMANENTLY:  `hostnamectl set-hostname server1.example.com`
       # VALIDATE -- Darwin: `scutil --get HostName`  //  `scutil --get LocalHostName`  //  `scutil --get ComputerName`
       ansible.builtin.hostname:
         name: "{{ hostname }}"
@@ -101,7 +101,7 @@
   become: true
   when: ansible_facts.distribution == 'Ubuntu'
 
-- name: "Enable password-less sudo 4 '{{ user.name }}'"
+- name: "Enable password-less `sudo` 4 '{{ user.name }}'"
   ansible.builtin.template:
     src: passwordless_sudo.j2 # TODO: INLINE ONCE SUPPORTED BY MODULE
     dest: "/etc/sudoers.d/010_{{ user.name }}-nopasswd"
@@ -110,7 +110,7 @@
     mode: 0440
     validate: visudo -cf %s
   become: true
-  when: passwordless_sudo is defined and passwordless_sudo
+  when: passwordless_sudo_enabled is defined and passwordless_sudo_enabled
 #
 ## NOTE: Via netplan definitions: `ipv6-privacy: true`
 ## Will only take effect after reboot

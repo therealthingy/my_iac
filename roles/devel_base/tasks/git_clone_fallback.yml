@@ -1,6 +1,6 @@
 ---
 # WORKAROUND, as `git clone` (on GitHub) w/o ssh key doesn't work  (https://stackoverflow.com/a/46993922)
-- name: ssh git clone w/ https fallback
+- name: "ssh `git clone` w/ https fallback"
   block:
     - name: Try SSH clone
       ansible.builtin.git:
@@ -8,6 +8,7 @@
         dest: "{{ dest }}"
         depth: "{{ depth | default(1) }}"
         update: "{{ update | default(false) }}"
+
   rescue: # (NOTE: rc 128 = "Permission denied (publickey)")
     - name: HTTP clone fallback
       ansible.builtin.git:

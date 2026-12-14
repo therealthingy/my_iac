@@ -1,8 +1,6 @@
 # Ansible Playbook 4 setting up my machines
 
 ## TODOs
-    - ctrl+shift+t -> WezTerm
-    - wezterm Linux
     - restore ms-gamebar, etc
     - Change keyboard layout
 
@@ -346,6 +344,17 @@
 
       # sudo systemctl restart systemd-networkd
       ```
+
+  - `apt` error "Error: Release file for https://packages.mozilla.org/apt/dists/mozilla/InRelease is not valid yet (invalid for another 37min 49s). Updates for this repository will not be applied."
+     - Caused by …
+       - Out-of-sync clock -> check via `timedatectl`
+         - Can be caused by …
+           - Host Sleep or VM Suspension
+           - Host CPU Contention
+           - Disabled or Conflicting Sync Services (systemd-timesyncd v.s., VMware Tools)
+       - which is behind the `InRelease` file's timestamp, causing it to be "from the future"
+     - SOLUTION: Reboot or update w/ `sudo apt -o Acquire::Check-Date=false update`
+
 
 #### POST Ansible Run (i.e., not automated steps)
 ##### *clients*

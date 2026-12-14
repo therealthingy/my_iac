@@ -28,7 +28,7 @@
 
 #- name: Install GUI hexeditor
 #  block:
-#    - name: "[Darwin] Install homebrew packages" # TODO: Add flatpak counterparts 4 linux & check whether VM
+#    - name: "[Darwin] Install homebrew packages" # TODO: Add flatpak counterparts 4 Linux & check whether VM
 #      community.general.homebrew_cask:
 #        name: imhex
 #        state: latest
@@ -89,19 +89,35 @@
       become: false
       when: ansible_facts.os_family == 'Darwin'
 
-- name: "[Darwin] WezTerm"
+- name: WezTerm
   block:
-    - name: Install
-      community.general.homebrew_cask:
-        # Development
+    - name: "[Debian/Ubuntu] Prepare 4 install"
+      block:
+        - name: WezTerm - Add apt repo
+          ansible.builtin.deb822_repository:
+            name: wezterm-fury
+            uris: https://apt.fury.io/wez/
+            suites: "*"
+            components: "*"
+            signed_by: https://apt.fury.io/wez/gpg.key
+          register: wezterm_added
+        - name: WezTerm - Update apt cache
+          ansible.builtin.apt:
+            update_cache: true
+          when: wezterm_added.changed == True
+      become: true
+      when: ansible_facts.os_family != 'Darwin'
+
+    - name: "[Darwin / Debian/Ubuntu] Install"
+      ansible.builtin.package:
         name: wezterm
-        state: latest
+      become: "{{ package_manager_become }}"
+
     - name: Config
       ansible.builtin.template:
         src: wezterm.lua.j2
         dest: "/{{ os_homedir }}/{{ user.name }}/.wezterm.lua"
-  when: ansible_facts.os_family == 'Darwin'
-  become: false
+      become: false
 
 - name: Install db tools
   block:
@@ -139,6 +155,7 @@
         loop_var: homebrew_cask
       become: false
       when: ansible_facts.os_family == 'Darwin'
+    #
     - name: "[Ubuntu]" # Repo: https://github.com/bkw777/mainline  (tool 4 downloading & installing pre-compiled kernels)
       block:
         - name: mainline - Add apt repo

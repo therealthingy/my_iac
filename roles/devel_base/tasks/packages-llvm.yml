@@ -77,7 +77,7 @@
 
 - name: "`clang-format` config"
   ansible.builtin.template:
-    src: clang-format.j2
+    src: apps/clang-format.j2
     dest: "/{{ os_homedir }}/{{ user.name }}/.clang-format"
     owner: "{{ user.name }}"
     group: "{{ user.group_name }}"

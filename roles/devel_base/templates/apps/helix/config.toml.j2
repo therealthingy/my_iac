@@ -1,0 +1,28 @@
+{{ ansible_managed | comment }}
+theme = "boo_berry"
+
+
+# REFERENCE: https://docs.helix-editor.com/editor.html
+[editor]
+# required, otherwise set `theme` won't work in Ubuntu
+true-color = true
+
+shell = ["zsh", "-c"]
+line-number = "relative"
+rulers = [120]
+bufferline = "multiple"
+auto-save = true
+trim-trailing-whitespace = true
+#mouse = false
+
+[editor.cursor-shape]
+insert = "bar"
+normal = "block"
+select = "underline"
+
+[editor.file-picker]
+hidden = false
+
+[editor.inline-diagnostics]       # SEE: https://github.com/helix-editor/helix/pull/6417
+cursor-line = "hint"
+other-lines = "error"

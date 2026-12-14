@@ -25,7 +25,7 @@
                 apt_pin_packages:
                   - target: "origin download.vscodium.com"
             - ansible.builtin.template:
-                src: linux/apt-pin.pref.j2
+                src: "{{ playbook_dir }}/roles/common/templates/linux/apt-pin.pref.j2"
                 dest: /etc/apt/preferences.d/vscodium.pref
                 owner: root
                 group: root
@@ -52,6 +52,6 @@
       vars:
         repo_name: therealthingy/vscodium.git
         repo_git_host: github.com
-        dest: "/{{ os_homedir }}/{{ user.name }}/.config/vscodium/"
+        dest: "/{{ os_homedir }}/{{ user.name }}/.config/vscodium-settings_sync/"
   become: false
   when: git_config is defined # as it's a private repo (atm)

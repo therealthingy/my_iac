@@ -7,9 +7,9 @@
     state: present
   become: true
 
-- name: Setup vmware shares
+- name: "(Optional) Setup shares"
   block:
-    - name: Mount vmware shares on boot
+    - name: Mount VMWare shares on boot
       # Resulting `/etc/fstab` entry: `vmhgfs-fuse /mnt/hgfs fuse defaults,allow_other 0 0`
       ansible.posix.mount:
         path: "{{ vm_shares_mount_dir }}"

@@ -88,7 +88,7 @@
       loop_control:
         loop_var: package
   become: false
-  when: "hw_hypervisor is not defined or not hw_hypervisor"
+  when: not (hw_hypervisor | default('') | length > 0)
 
 - name: Install required Ansible related packages
   block:

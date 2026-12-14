@@ -198,7 +198,7 @@
               state: present
           loop_control:
             loop_var: gnome_setting
-          when: "hw_hypervisor is not defined or not hw_hypervisor"
+          when: not (hw_hypervisor | default('') | length > 0)
 
         - name: GNOME - Set settings [VMs]
           community.general.dconf:
@@ -215,7 +215,7 @@
               state: present
           loop_control:
             loop_var: gnome_setting
-          when: "hw_hypervisor is defined and hw_hypervisor"
+          when: hw_hypervisor | default('') | length > 0
       become: false
 
     - name: Set installed apps as default
@@ -270,7 +270,7 @@
   when:
     - ansible_facts.os_family != 'Darwin'
     - "'gdm3' in ansible_facts.packages"
-    - "hw_hypervisor is defined and hw_hypervisor" # TODO: Add also `autologin_enabled` value
+    - hw_hypervisor | default('') | length > 0 # TODO: Add also `autologin_enabled` value
 
 - name: Perform initial-run only tasks  (which shall never be run again once completed)
   block:

@@ -80,7 +80,7 @@
       when:
         - ansible_facts.os_family != 'Darwin'
         - hw_is_rpi == False
-        - "hw_hypervisor is not defined or not hw_hypervisor"
+        - not (hw_hypervisor | default('') | length > 0)
   become: true
 
 - name: Install networking tools
@@ -145,7 +145,7 @@
       when:
         - ansible_facts.os_family != 'Darwin'
         - hw_is_rpi == False
-        - "hw_hypervisor is not defined or not hw_hypervisor"
+        - not (hw_hypervisor | default('') | length > 0)
     - name: "[Ubuntu]"
       ansible.builtin.apt:
         name:
@@ -222,7 +222,7 @@
                     job: "{{ result_hblock.stdout }} -H /etc/hblock.d/header -A /etc/hblock.d/whitelist.list -D /etc/hblock.d/blacklist.list -q"
           become: true
       when:
-        - "hw_hypervisor is not defined or not hw_hypervisor"
+        - not (hw_hypervisor | default('') | length > 0)
         - ansible_facts.os_family == 'Darwin' # TODO: Add Ubuntu
   become: "{{ package_manager_become }}"
 

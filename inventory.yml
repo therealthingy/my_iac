@@ -3,18 +3,18 @@
 all:
   children:
     # --  "System specific"  --
+    clients_workstation:
+      hosts:
+#        local_mac:
+
     clients_devel:
       hosts:
-        local_mac:
-          ansible_connection: local
-          ansible_host: 127.0.0.1
+#        local_mac:
+#          ansible_connection: local
+#          ansible_host: 127.0.0.1
 
     clients_media:
       hosts:
-
-    clients_workstation:
-      hosts:
-        local_mac:
 
     clients_windows:
 
@@ -37,16 +37,16 @@ all:
             62373235623036346433656237643036616334616532616534396132303566663131396361373936
             3865313864623239310a613331396235643938656333336637356163613165656665653231336632
             3065
-
+          #
           unattended_upgrades_auto_reboot: false # Due 2 LUKS disk encryption
-
+          #
           sshd:
             port: 2233
             x11_enabled: "yes"
             authorized_keys:
               - user: gg
                 key: "{{ lookup('file', lookup('env','HOME') + '/.ssh/local/l0-rpi0.pub') }}"
-
+          #
           pif:
             if_name: eth0
             if_match_mac: !vault |
@@ -65,7 +65,7 @@ all:
               # DNS server 2:
               - 149.112.112.10
               - 2620:fe::fe:10
-
+          #
           notifications_mail:
             smtp_host: !vault |
               $ANSIBLE_VAULT;1.1;AES256
@@ -98,7 +98,6 @@ all:
               38636236316662653233656636346233366431376233663731363966393932366133356164666662
               3938633264333561300a633762303464643962313839383737356635353134356532646665356538
               30383835383664633736303534303162353834356562666133343138386339306230
-
           reverse_proxy_cert_acme_config:
             provider: !vault |
               $ANSIBLE_VAULT;1.1;AES256
@@ -129,8 +128,9 @@ all:
               3062316164626330610a323832343737343538616432356562383363363739353363313665616462
               63393066663633386334333133636534663166623163633436393837633361393036326132306434
               6132373161333436303764303637623161663037323839643633
+          #
           reverse_proxy_docker_network: reverse_proxy
-
+          #
           service_pihole:
             if: "{{ pif.if_name }}"
             ipv6_ula: "{{ pif.ipv6_ula }}" # $$$$$$$$$$$$$$$$  TODO: IF-ID MUST overlap atm w/ `service_vpn.ddns.if_ipv6_id`  $$$$$$$$$$$$$$$$
@@ -146,6 +146,7 @@ all:
               33373132333731633261313633663564636137626561613863653730306233303332303764356535
               3761396463323237390a653639366561353363636332616232323030326162333965626232313665
               65646534373261373236353431313633653065323932616533303835653464643264
+          #
           service_dl_services:
             base_dir: "{{ docker_container.data_basedir }}/dl_services/"
             restart_policy: "unless-stopped"
@@ -222,6 +223,7 @@ all:
                   6661613835636666660a613738336232343333306663363637396464613335323430666431353234
                   34313566376230306363613332366334353334366263373062666537343530653930393561646266
                   6337316139376432626438323636623765616333663033626135
+          #
           service_vpn:
             endpoint:
               port: 123 # NTP port    (default: 51820)
