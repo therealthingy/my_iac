@@ -1,10 +1,15 @@
 # Ansible Playbook 4 setting up my machines
 
 ## TODOs
+    - ctrl+shift+t -> WezTerm
+    - wezterm Linux
+    - restore ms-gamebar, etc
+    - Change keyboard layout
+
 ### Windows
 - SW:
   - FF settings:
-    - Do not restore tabs                         !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    - Do not restore tabs     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     - Vertical tabs
   - Brave global installation
 
@@ -160,23 +165,6 @@
   ```
 
 #### Ubuntu
-- ADD `<release>-updates` & `<release>-backports` repo in `/etc/apt/sources.list.d/ubuntu.sources`:
-  ```
-  Types: deb
-  URIs: http://us.archive.ubuntu.com/ubuntu/
-  Suites: noble noble-updates noble-backports                            # <<<<<<<<<<<<<<<<<<<<<<<< Added `noble-updates` & `noble-backports`
-  Components: main restricted universe multiverse
-  Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
-
-  Types: deb
-  URIs: http://security.ubuntu.com/ubuntu
-  Suites: noble-security
-  Components: main restricted universe multiverse
-  Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
-  ```
-
-- grub: server role: `preempt=none`    (merge w/ rpi)
-
 - install [git-crypt](https://github.com/AGWA/git-crypt/blob/master/INSTALL.md)
     PROBLEM: openssl1.x
 
@@ -184,28 +172,9 @@
 
 
 #### Darwin
-- SWAP keys on ISO International Windows keyboard: § &harr; `   (SEE: https://apple.stackexchange.com/questions/239395/and-keys-are-swapped)
-
 - FIX lscolors
 
-- [Mac App Store apps](https://github.com/mas-cli/mas/blob/main/README.md):
-  - Uninstall:
-    - iMovie  (408981434)
-    - GarageBand  (682658836)
-  - Install:
-    - uBlock Origin Lite  (6745342698)
-    - Synctrain  (6553985316)
-    - Keynote  (409183694)
-    - Pages  (409201541)
-    - Numbers  (409203825)
-    - DjVu Viewer + DjVu to PDF  (755261884)
-    - Immich  (1613945652)
-    - AmorphousDiskMark  (1168254295;  blocked in de-DE AppStore)
-    - dict.cc  (327732352)
-    - Goegebra  (?)
-    - Yattee  (1595136629)
-    - ~~Organic Maps  (1567437057)~~
-    - ~~Later  (1507396839)~~
+- SWAP keys on ISO International Windows keyboard: § &harr; `   (SEE: https://apple.stackexchange.com/questions/239395/and-keys-are-swapped)
 
 - Add apps (VSCodium & Terminal) 2 *Developer Tools*:
   - Run in terminal: `sudo spctl developer-mode enable-terminal`
@@ -214,18 +183,34 @@
 - APP settings:
   - ADD VLC config  (stored in : `~/Library/Preferences/org.videolan.vlc/vlcrc`)
 
-- Install X11
+- 2-be-un-/installed SW:
+  - X11
+  - https://github.com/Lymphatus/caesium-image-compressor  (once stable)
 
-- SW: https://github.com/Lymphatus/caesium-image-compressor  (once stable)
-
-
-### *client-devel*
-- Consider switching all apps to flatpak  (EVENTUALLY firefox, vscodium)
+  - [Mac App Store apps](https://github.com/mas-cli/mas/blob/main/README.md):
+    - Uninstall:
+      - iMovie  (408981434)
+      - GarageBand  (682658836)
+    - Install:
+      - uBlock Origin Lite  (6745342698)
+      - Synctrain  (6553985316)
+      - Keynote  (409183694)
+      - Pages  (409201541)
+      - Numbers  (409203825)
+      - DjVu Viewer + DjVu to PDF  (755261884)
+      - Immich  (1613945652)
+      - AmorphousDiskMark  (1168254295;  blocked in de-DE AppStore)
+      - dict.cc  (327732352)
+      - Goegebra  (?)
+      - Yattee  (1595136629)
+      - ~~Organic Maps  (1567437057)~~
+      - ~~Later  (1507396839)~~
 
 
 ### *server*
-- !!!!!!!!!!!!!!!!!!!     Add restricted `www` user     !!!!!!!!!!!!!!!!!!!
-- **SECURITY**: https://christitus.com/linux-security-mistakes/  (Fail2ban)
+- **SECURITY**:
+  - Add restricted `www` user
+  - https://christitus.com/linux-security-mistakes/  (Fail2ban)
 
 
 ### *home_server*
@@ -236,8 +221,6 @@
   - https://git.bln41.win/b30/pudc/src/branch/main/docker-compose.yml
   - https://hub.docker.com/r/klutchell/unbound
   - https://github.com/pi-hole/docker-pi-hole#environment-variables
-
-- **Backup** via borg: https://github.com/borgbackup/borg/issues/4532, https://linuxtut.com/en/d34053037468488eacab/
 
 
 
