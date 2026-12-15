@@ -382,6 +382,7 @@
         state: stopped
 
 - name: M$ Store + M$ Store Apps
+  # NOTE: Works only in Education-/Enterprise edition
   ansible.windows.win_regedit:
     path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsStore
     name: "{{ hklm_key.name }}"
@@ -392,15 +393,19 @@
     loop_var: hklm_key
   with_items:
     # Turn off
-    - name: RemoveWindowsStore   # NOTE: Works only in Education-/Enterprise edition
+    - name: RemoveWindowsStore
       data: 1
-    # NOTE: Disables bloat-apps (like the Windows Weather widget), but sadly also useful stull like Windows Security settings, etc.
-    #       RESULTS in "This app has been blocked by your system administrator."
+    # NOTE: Would disable bloat-apps (like the Windows Weather widget),
+    #       BUT sadly also useful stull like Windows Security settings, etc.,
+    #       (RESULTing in "This app has been blocked by your system administrator.")
+    #       HENCE, Store Apps ARE ALLOWED 4 NOW
     - name: DisableStoreApps
-      data: 1
+      data: 0
     # Turn off automatic download & install of updates
+    #   `2` disables automatic updates
+    #   `4` enables automatic downloading & installing
     - name: AutoDownload
-      data: 2  # 2 explicitly disables automatic updates
+      data: 4
 
 - name: Windows Spotlight
   ansible.windows.win_regedit:
@@ -439,3 +444,28 @@
 #   name: DisablePrivacyExperience
 #   data: 1
 #   type: dword
+
+
+# SEE: https://gpedit.tplant.com.au/en-us/policy/AppxPackageManager/RemoveDefaultMicrosoftStorePackages/
+# LIST packages 2 rmv: `Get-AppxPackage -AllUsers | Select-Object Name, PackageFamilyName | Sort-Object Name`
+- name: Remove Default Microsoft Store packages
+  ansible.windows.win_regedit:
+    path: "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Appx\\RemoveDefaultMicrosoftStorePackages\\{{ item }}"
+    name: RemovePackage
+    data: 1
+    type: dword
+    state: present
+  loop:
+    - "Clipchamp.Clipchamp_yxz26nhyzhsrt"
+    - "Microsoft.BingNews_8wekyb3d8bbwe"
+    - "Microsoft.BingSearch_8wekyb3d8bbwe"
+    - "Microsoft.BingWeather_8wekyb3d8bbwe"
+    - "Microsoft.GetHelp_8wekyb3d8bbwe"
+    - "Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe"
+    - "Microsoft.OutlookForWindows_8wekyb3d8bbwe"
+    - "Microsoft.StartExperiencesApp_8wekyb3d8bbwe"
+    - "Microsoft.Todos_8wekyb3d8bbwe"
+    - "Microsoft.Windows.Photos_8wekyb3d8bbwe"
+    - "Microsoft.WindowsFeedbackHub_8wekyb3d8bbwe"
+    - "Microsoft.ZuneVideo_8wekyb3d8bbwe"
+    - "MSTeams_8wekyb3d8bbwe"

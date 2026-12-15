@@ -4,3 +4,30 @@
     product_id: "{{ item.name | default(item) }}"
     state: absent
   loop: "{{ bloatware }}"
+
+
+# TODO:
+#    - WORKAROUND as `AllowNewsAndInterests` regedit key is blocked by UCP
+#    - Switch 2 `win_package` once Appx/MSIX packages are supported: https://github.com/ansible-collections/ansible.windows/issues/848
+- name: Remove Windows Web Experience Pack (Taskbar Weather / Widgets)
+  ansible.windows.win_powershell:
+    script: |
+      $garbage_package_wildcard = "*WebExperience*"
+
+      $Ansible.Changed = $false
+
+      # 1. Remove 4 all users
+      $installed = Get-AppxPackage -AllUsers -Name $garbage_package_wildcard
+      if ($installed)
+      {
+          $installed | Remove-AppxPackage -AllUsers -ErrorAction Stop
+          $Ansible.Changed = $true
+      }
+
+      # 2. Stop provisioning it
+      $provisioned = Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -like $garbage_package_wildcard }
+      if ($provisioned)
+      {
+          $provisioned | Remove-AppxProvisionedPackage -Online -ErrorAction Stop | Out-Null
+          $Ansible.Changed = $true
+      }

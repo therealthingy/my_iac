@@ -1,7 +1,8 @@
 ---
 - ansible.builtin.include_tasks: "{{ task_name }}"
   loop:
-    #- config-ssh.yml
+    - config-wpa.yml
+#    - config-ssh.yml
     - config-firefox.yml
     - config-general.yml
     - config-locale.yml
@@ -14,10 +15,9 @@
     - config-shell-start.yml
     - config-shell-taskbar.yml
     - config-shell-winlogon.yml
-    #- config-storage.yml  # TODO: Doesn't set the values, but claims to do so
+#    - config-storage.yml  # TODO: Doesn't set the values, but claims to do so
     - config-win_bloat.yml
     - config-winlogon.yml
-    - config-wpa.yml
     #
     - packages-win_bloat.yml
     - packages-choco.yml
