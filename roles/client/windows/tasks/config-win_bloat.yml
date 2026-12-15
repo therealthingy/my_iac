@@ -381,7 +381,7 @@
         start_mode: disabled
         state: stopped
 
-- name: M$ Store
+- name: M$ Store + M$ Store Apps
   ansible.windows.win_regedit:
     path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsStore
     name: "{{ hklm_key.name }}"
@@ -392,9 +392,10 @@
     loop_var: hklm_key
   with_items:
     # Turn off
-    - name: RemoveWindowsStore   # NOTE: Works only in Education/Enterprise edition
+    - name: RemoveWindowsStore   # NOTE: Works only in Education-/Enterprise edition
       data: 1
-    # Block from offering or updating apps
+    # NOTE: Disables bloat-apps (like the Windows Weather widget), but sadly also useful stull like Windows Security settings, etc.
+    #       RESULTS in "This app has been blocked by your system administrator."
     - name: DisableStoreApps
       data: 1
     # Turn off automatic download & install of updates
@@ -423,6 +424,15 @@
     # Turn off Spotlight collection on desktop     TODO: Doesn't work ?!1
     - name: DisableSpotlightCollectionOnDesktop
       data: 1
+
+# SEE: https://adamfowlerit.com/2018/11/disable-windows-defender-summaries-via-registry/
+- name: Disable Windows Defender Summary
+  ansible.windows.win_regedit:
+    path: 'HKLM:\SOFTWARE\Microsoft\Windows Defender Security Center\Virus and threat protection'
+    name: SummaryNotificationDisabled
+    data: 1
+    type: dword
+    state: present
 
 # TODO: Suppress OOBE privacy experience screen on first sign-in
 #   path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE

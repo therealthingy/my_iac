@@ -2,9 +2,6 @@
 
 ## TODOs
 ### Windows
-- "This app has been blocked"
-- Set Standby settings
-
 - CONFIG  FF settings:
   - Do not restore tabs     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   - Vertical tabs
@@ -363,7 +360,7 @@
   - *VSCod~~e~~ium*:
     - Install extension 'zokugun.sync-settings'
     - Command -> "Sync Settings: Open the repository settings"
-    - `path: ~/.config/vscodium`
+    - `path: ~/.config/vscodium-settings_sync`
   - *Firefox*:
     - Go to [`about:profiles`](about:profiles) and *Launch profile in new browser* for 'default'
     - Open [`about:profiles`](about:profiles) again in a new browser window & delete the other profile, including data

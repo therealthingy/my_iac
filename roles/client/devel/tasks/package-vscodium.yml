@@ -50,7 +50,7 @@
   block:
     - ansible.builtin.include_tasks: ../../../devel_base/tasks/git_clone_fallback.yml
       vars:
-        repo_name: therealthingy/vscodium.git
+        repo_name: therealthingy/vscodium-settings_sync.git
         repo_git_host: github.com
         dest: "/{{ os_homedir }}/{{ user.name }}/.config/vscodium-settings_sync/"
   become: false

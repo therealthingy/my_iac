@@ -1,23 +1,36 @@
 ---
 # Power settings     TODO: Not idempotent
-- name: Disable hibernation
-  ansible.windows.win_powershell:
-    script: |
-      powercfg -h off
+- name: "VM -- Set variables (as facts)"
+  ansible.builtin.set_fact:
+    power_ac_monitor_timeout_min: 0
+    power_dc_monitor_timeout_min: 0
+    power_ac_sleep_timeout_min: 0
+    power_dc_sleep_timeout_min: 0
+    power_hibernation_enabled: False
   when: ansible_facts['virtualization_role'] == 'guest'
 
-- name: Disable display timeout
+- name: Configure hibernation
   ansible.windows.win_powershell:
     script: |
-      powercfg -change -monitor-timeout-ac 0
-      powercfg -change -monitor-timeout-dc 0
-  when: ansible_facts['virtualization_role'] == 'guest'
+      powercfg -h {{ "on" if power_hibernation_enabled else "off"  }}
+  when: power_hibernation_enabled is defined
 
-- name: Disable sleep
+- name: Configure display timeout
   ansible.windows.win_powershell:
     script: |
-      powercfg -change standby-timeout-ac 0
-      powercfg /change standby-timeout-dc 0
-  when: ansible_facts['virtualization_role'] == 'guest'
+      powercfg -change -monitor-timeout-ac {{ power_ac_monitor_timeout_min }}
+      powercfg -change -monitor-timeout-dc {{ power_dc_monitor_timeout_min }}
+  when:
+    - power_ac_monitor_timeout_min is defined
+    - power_dc_monitor_timeout_min is defined
+
+- name: Configure sleep timeout
+  ansible.windows.win_powershell:
+    script: |
+      powercfg -change standby-timeout-ac {{ power_ac_sleep_timeout_min }}
+      powercfg -change standby-timeout-dc {{ power_dc_sleep_timeout_min }}
+  when:
+    - power_ac_sleep_timeout_min is defined
+    - power_dc_sleep_timeout_min is defined
 
 # TODO: Disk timeout (`powercfg /change disk-timeout-ac 0` & `powercfg /change disk-timeout-dc 0`)
