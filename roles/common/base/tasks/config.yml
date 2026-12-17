@@ -1,0 +1,34 @@
+---
+- ansible.builtin.import_tasks: config-locale.yml
+
+- name: "Set timezone 2 '{{ timezone }}'"
+  # ( NOTE: VERIFY: )
+  #   GNU/Linux `sudo dpkg-reconfigure tzdata`
+  #   Darwin: `sudo systemsetup -gettimezone`
+  community.general.timezone:
+    name: "{{ timezone }}"
+  become: true
+
+- ansible.builtin.import_tasks: config-hostname.yml
+
+- ansible.builtin.import_tasks: config-keyboard.yml
+
+- ansible.builtin.include_tasks: "{{ included_common_config_task }}"
+  loop:
+    - linux/config-grub.yml
+    - linux/config-swapfile.yml
+  loop_control:
+    loop_var: included_common_config_task
+  when: ansible_facts.os_family != 'Darwin'
+
+# NOTE: Verify `sudo -l`
+- name: "Enable password-less `sudo` 4 '{{ user.name }}'"
+  ansible.builtin.template:
+    src: passwordless_sudo.j2
+    dest: "/etc/sudoers.d/99-{{ user.name }}-nopasswd" # Will override values in `/etc/sudoers.d/90-cloud-init-users` (last match wins)
+    owner: root
+    group: "{{ 'wheel' if ansible_facts.os_family == 'Darwin' else 'root' }}"
+    mode: 0440
+    validate: visudo -cf %s
+  become: true
+  when: passwordless_sudo_enabled | default(false)

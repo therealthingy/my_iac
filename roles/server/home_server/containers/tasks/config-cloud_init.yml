@@ -1,0 +1,45 @@
+---
+# !!  WARNING: Removing it will require manual config of NIC's IF (e.g., `/etc/netplan/999-server_if.yaml`)  !!
+- name: Rmv cloud-init
+  block:
+    - name: Remove package
+      ansible.builtin.apt:
+        name: cloud-init
+        state: absent
+        purge: true
+
+    - name: Shutdown services, sockets & timers
+      ansible.builtin.service:
+        name: "{{ cloud_init_service }}"
+        state: stopped
+        enabled: false
+      failed_when: false
+      loop_control:
+        loop_var: cloud_init_service
+      with_items:
+        - cloud-init.service
+        - cloud-init-local.service
+        - cloud-init.target
+        - cloud-init-hotplugd.socket
+
+    - name: Cleanup
+      ansible.builtin.file:
+        path: "{{ cloud_init_file }}"
+        state: absent
+      loop_control:
+        loop_var: cloud_init_file
+      with_items:
+        - /etc/systemd/system/cloud-init.service
+        - /etc/systemd/system/cloud-init.target.wants
+        - /etc/systemd/system/cloud-init-local.service
+        - /etc/systemd/system/cloud-init-local.service.d
+        - /etc/systemd/system/cloud-init-hotplugd.socket
+        - /etc/systemd/system/sshd-keygen@.service.d/disable-sshd-keygen-if-cloud-init-active.conf
+        - /etc/cloud/
+        - /var/lib/cloud/
+        - /etc/netplan/50-cloud-init.yaml
+        #
+        - /etc/sudoers.d/90-cloud-init-users
+        - /etc/ssh/sshd_config.d/50-cloud-init.conf
+  become: true
+  when: ansible_facts.distribution == 'Ubuntu'

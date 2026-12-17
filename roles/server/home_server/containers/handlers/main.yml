@@ -1,0 +1,31 @@
+---
+# TAKEN FROM: https://github.com/mrlesmithjr/ansible-netplan/blob/master/handlers/main.yml
+- name: generate `netplan` config
+  command: netplan generate
+  listen: netplan generate config
+  notify: netplan apply config
+  become: true
+
+- name: apply `netplan` config
+  command: netplan apply
+  #listen: netplan apply config
+  become: true
+  #when: netplan_apply
+
+- name: restart docker daemon
+  ansible.builtin.service:
+    name: docker
+    state: restarted
+  become: true
+
+- name: restart nftables
+  ansible.builtin.service:
+    name: nftables
+    state: restarted
+  become: true
+
+- name: restart networking daemon
+  ansible.builtin.service:
+    name: systemd-networkd
+    state: restarted
+  become: true

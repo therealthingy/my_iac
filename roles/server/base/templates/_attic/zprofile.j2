@@ -31,7 +31,7 @@ if [ -f /run/systemd/shutdown/scheduled ]; then
 fi
 
 top -bn1 | grep load | awk '{printf "CPU Load: %.2f", $(NF-2)}'
-{% if hw_is_rpi == True %}
+{% if hw_is_rpi %}
 awk '{printf(", temperature: %.1f°C",$1/1e3)}' /sys/class/thermal/thermal_zone0/temp
 {% endif %}
 

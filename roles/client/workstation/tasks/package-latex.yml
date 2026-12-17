@@ -61,6 +61,7 @@
             name: evince
           become: true
           when: ansible_facts.os_family != 'Darwin'
+
         - name: "[Darwin]"
           block:
             - name: Install
@@ -68,6 +69,7 @@
                 # Office/LaTeX
                 name: skim
                 state: latest
+
             - name: Config
               community.general.osx_defaults:
                 domain: net.sourceforge.skim-app.skim
@@ -99,16 +101,18 @@
 #    - biber
 #
 #
-## Derived from: https://github.com/zestedesavoir/ansible-zestedesavoir/blob/main/roles/latex/tasks/packages.yml
+## DERIVED FROM: https://github.com/zestedesavoir/ansible-zestedesavoir/blob/main/roles/latex/tasks/packages.yml
 #- name: Install packages (in user mode)
 #  block:
 #    - ansible.builtin.set_fact:
 #        tlmgr_usertree: "/{{ os_homedir }}/{{ user.name }}/{{ 'Library' if ansible_facts.os_family == 'Darwin' else '' }}/texmf"
+#
 #    - name: Setup (I)
 #      ansible.builtin.command: tlmgr init-usertree
 #      args:
 #        creates: '{{ tlmgr_usertree }}'
 #      register: tlmgr_usertree_created
+#
 #    - name: Setup (II)             # VERIFY: `tlmgr repository list`  (NOTE: macOS always installs the latest version which is compatible w/ the default repo)
 #      block:
 #        - name: Set repo
@@ -117,18 +121,22 @@
 #            texlive_year=$(echo -n $texlive_year | tail -c 4) &&
 #            tlmgr option repository http://ftp.math.utah.edu/pub/tex/historic/systems/texlive/$texlive_year/tlnet-final
 #          when: ansible_facts.os_family != 'Darwin'
+#
 #        - name: Switch 2 usermode
 #          ansible.builtin.shell: updmap-user
+#
 #        - name: '[Darwin] Fix missing backup dir'
 #          ansible.builtin.file:
 #            path: '{{ tlmgr_usertree }}/tlpkg/backups'
 #            state: directory
 #          when: ansible_facts.os_family == 'Darwin'
-#      when: tlmgr_usertree_created.changed == True
+#      when: tlmgr_usertree_created.changed
+#
 #    - name: Determine installed packages
 #      ansible.builtin.slurp: 'src={{ tlmgr_usertree }}/ansible-state'
 #      failed_when: false
 #      register: tlmgr_usertree_packages
+#
 #    - name: Update + Install packages    # VERIFY: `tlmgr list`
 #      ansible.builtin.shell: >
 #        tlmgr --usermode update --list &&

@@ -14,6 +14,7 @@
           - libraspberrypi-bin # '`vcgencmd`'
           - rpi-eeprom # TODO: not tested yet  (see https://askubuntu.com/questions/1253070/raspberry-pi-4-firmware-upgrade-eeprom-over-ubuntu-20-04)
         state: present
+
     - name: Add necessary groups
       ansible.builtin.user:
         name: "{{ user.name }}"
@@ -29,6 +30,7 @@
         firmware_config_file: "/boot/config.txt"
         cmdline_txt_path: "/boot/cmdline.txt"
       when: ansible_facts.distribution != 'Ubuntu'
+
     - name: "[Ubuntu]"
       ansible.builtin.set_fact:
         firmware_config_file: "/boot/firmware/config.txt"
@@ -53,6 +55,7 @@
             - hciuart.service
             #            - bluealsa.service
             - bluetooth.service
+
         - name: Disable HW # AGAIN: REQUIRES reboot
           ansible.builtin.lineinfile:
             path: "{{ firmware_config_file }}"
@@ -142,13 +145,15 @@
         dest: "{{ firmware_config_file }}"
         regexp: "^(#)?dtoverlay=pwm-2chan(.+)?"
         line: "dtoverlay=pwm-2chan"
+
     - name: Add user to the permission group # NOTE: newer Raspberry Pi OS releases already have these rules  //  No notify as we need a restart anyways …
       block:
         - name: Check already exists
           ansible.builtin.stat:
             path: /etc/udev/rules.d/99-com.rules
           register: udev_rule_file
-        - name: Copy udev rule
+
+        - name: Deploy udev rule
           ansible.builtin.template:
             src: rpi--99-com.rules.j2 # TODO: INLINE ONCE SUPPORTED BY MODULE
             dest: /etc/udev/rules.d/99-com.rules
@@ -178,6 +183,7 @@
         path: "{{ rpi_fan_pwm_container_dir }}/.env"
         regexp: "^INVERT_PWM_SIGNAL=False$"
         line: "INVERT_PWM_SIGNAL=True"
+
     - name: Ensure container is running
       community.docker.docker_compose_v2: # TODO: Conditional docker dependency  ????????
         project_src: "{{ rpi_fan_pwm_container_dir }}"
@@ -194,11 +200,13 @@
 #          Environment="INVERT_PWM_SIGNAL=True"
 #          Environment="DC_MIN=30"
 #      become: false
+#
 #    - name: Install dependencies
 #      ansible.builtin.pip:
 #        requirements: '{{ rpi_fan_pwm_container_dir }}/requirements.txt'
 #        executable: pip3
 #      become: false
+#
 #    - name: Setup script
 #      ansible.builtin.copy:
 #        src: '{{ rpi_fan_pwm_container_dir }}/{{ rpi_fan_file.file }}'
@@ -224,6 +232,7 @@
 #    #  rm /etc/init.d/[servicename]
 #    #  systemctl daemon-reload
 #    #  systemctl reset-failed
+#
 #    - name: Enable service
 #      ansible.builtin.systemd:
 #        state: started

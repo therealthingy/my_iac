@@ -1,0 +1,27 @@
+---
+- name: Set hostname
+  block:
+    - name: hostname - Get current
+      ansible.builtin.shell: hostname # ALTERNATIVE for hostname: `ansible_hostname`
+      register: result_hostname
+      changed_when: false
+      when: ansible_facts.os_family != 'Darwin'
+
+    - name: hostname - Set
+      # GNU/LINUX:
+      #   TEMPORARILY: `hostname demo.example.com`
+      #   PERMANENTLY:  `hostnamectl set-hostname server1.example.com`
+      # Darwin: VALIDATE: `scutil --get HostName`  //  `scutil --get LocalHostName`  //  `scutil --get ComputerName`
+      ansible.builtin.hostname:
+        name: "{{ hostname }}"
+      become: true
+
+    # IMPORTANT: Requires this special indentation, otherwise other entries will be replaced !!
+    - name: hostname - Fix hosts file
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: '^127\.0\.0\.1\s+{{ result_hostname.stdout }}$'
+        line: "127.0.0.1	{{ hostname }}"
+      become: true
+      when: ansible_facts.os_family != 'Darwin'
+  when: hostname is defined

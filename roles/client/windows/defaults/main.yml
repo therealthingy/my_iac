@@ -1,7 +1,7 @@
 ---
 win_timezone: W. Europe Standard Time
 
-win_host_owner: "ansible"
+remote_desktop_enabled: False
 
 storage_sense_configure: true
 storage_sense:
@@ -95,8 +95,6 @@ choco_packages_no_vm:
   - keepassx
   - kindle
   #- lghub
-
-remote_desktop_enabled: False
 
 # SEE: https://github.com/stkrzysiak/windows-playbook-scoop/blob/master/default.config.yml
 # Check: PowerShell -> `Get-AppxPackage`

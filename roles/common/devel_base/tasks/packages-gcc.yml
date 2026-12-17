@@ -1,0 +1,70 @@
+---
+- name: "[Darwin / Debian/Ubuntu] Install gcc distro"
+  ansible.builtin.package:
+    name: gcc # "Distro gcc"
+  become: "{{ package_manager_become }}"
+
+- name: "[Ubuntu] Install non-distro gcc"
+  block:
+    - name: gcc - Check installed
+      ansible.builtin.command: which 'gcc-{{ gcc_apt_version }}'
+      failed_when: false
+      changed_when: false
+      check_mode: false
+      register: gcc_command_result
+
+    - name: Install
+      block:
+        # DERIVED FROM: https://stackoverflow.com/a/78957571
+        - name: gcc - Retrieve signing key
+          block:
+            - name: gcc - Fetch signing key signature
+              ansible.builtin.uri:
+                url: https://api.launchpad.net/devel/~ubuntu-toolchain-r/+archive/ubuntu/test
+                return_content: yes
+                method: GET
+                headers:
+                  Accept: "application/json"
+              changed_when: false
+              register: launchpad_response
+
+            - name: gcc - Fetch signing key & export it
+              ansible.builtin.shell: |
+                 export GNUPGHOME="$(mktemp -d)"
+                 /usr/bin/gpg --keyserver keyserver.ubuntu.com --recv-keys {{ launchpad_response.json.signing_key_fingerprint }}  2> /dev/null
+                 /usr/bin/gpg --export --armor {{ launchpad_response.json.signing_key_fingerprint }}
+              args:
+                executable: /bin/bash
+              register: ubuntu_toolchain_ppa_signing_key_command
+
+        - ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/base/tasks/linux/helper-add_apt_repo.yml"
+          vars:
+            apt_name: ubuntu-toolchain-test
+            apt_uri: https://ppa.launchpadcontent.net/ubuntu-toolchain-r/test/ubuntu/
+            apt_suite: "{{ ansible_facts.distribution_release }}"
+            apt_component: main
+            apt_key: "{{ ubuntu_toolchain_ppa_signing_key_command.stdout }}"
+
+        - name: gcc - Install it
+          ansible.builtin.apt:
+            name:
+              - "gcc-{{ gcc_apt_version }}" # TODO: REVISE   (automatically install latest)
+              - "g++-{{ gcc_apt_version }}" # TODO: REVISE   (automatically install latest)
+            state: present
+
+        - name: gcc - Set as default
+          community.general.alternatives:
+            name: "{{ symlink }}"
+            link: "/usr/bin/{{ symlink }}"
+            path: "/usr/bin/{{ symlink }}-{{ gcc_apt_version }}"
+          with_items:
+            - gcc
+            - g++
+          loop_control:
+            loop_var: symlink
+      when: gcc_command_result.rc != 0
+
+  become: true
+  when:
+    - ansible_facts.distribution == 'Ubuntu'
+    - gcc_apt_install_latest

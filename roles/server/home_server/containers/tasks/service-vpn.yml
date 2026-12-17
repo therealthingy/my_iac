@@ -1,7 +1,7 @@
 ---
 #
 # TODO: KNOWN ISSUES:
-#   - No IPv6 Privacy Extensions (SEE if--netplan_rules.yml.j2)
+#   - No IPv6 Privacy Extensions (SEE networking/netplan_rules.yml.j2)
 #   - wireguard-ui BUG: ALL clients must be created BEFORE the initial 'apply config' + first restart (via `docker compose down` & `up` again)  (otherwise the newly created client (after the initial 'apply config') isn't considered ??!)
 #
 # VERIFY: `sudo lsmod |grep ip6table_filter`
@@ -28,7 +28,7 @@
 #    build: true
 #  become: false
 - name: Setup container
-  ansible.builtin.include_tasks: setup_containers.yml
+  ansible.builtin.include_tasks: helper-setup_containers.yml
   loop_control:
     loop_var: container
   with_items:

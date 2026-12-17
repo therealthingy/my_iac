@@ -1,6 +1,6 @@
 ---
 - name: List View
-  include_tasks: reg_hkcu_default_user.yml
+  include_tasks: helper-reg_hkcu_default_user.yml
   vars:
     reg_hkcu_keys:
       - path_wo_hkcu: Software\Microsoft\Windows\CurrentVersion\Start
@@ -9,7 +9,7 @@
         type: dword
 
 - name: Disable Start Menu Tips & Recommendations
-  include_tasks: reg_hkcu_default_user.yml
+  include_tasks: helper-reg_hkcu_default_user.yml
   vars:
     reg_hkcu_keys:
       - path_wo_hkcu: Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced

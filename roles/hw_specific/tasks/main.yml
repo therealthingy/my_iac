@@ -7,22 +7,24 @@
           ansible.builtin.apt:
             name: util-linux # `lscpu`
           become: true
+
         - name: Check CPU vendor
           ansible.builtin.shell: lscpu | grep -o "Apple"
           failed_when: false
           changed_when: false
           register: result_cpu_vendor_apple
+
     - name: Run task
-      ansible.builtin.import_tasks: apple_silicone.yml
+      ansible.builtin.import_tasks: apple_silicone-rosetta.yml
       when: result_cpu_vendor_apple.rc == 0
   when: ansible_facts.architecture == 'aarch64'
 
 - name: Raspberry Pi
   ansible.builtin.import_tasks: rpi.yml
-  when: hw_is_rpi == True
+  when: hw_is_rpi
 
 - name: SSD USB enclosure
-  ansible.builtin.import_tasks: ssd_usb_enclosure.yml
+  ansible.builtin.import_tasks: ssd_trim_usb_enclosure.yml
   when: usb_enclosure is defined
 
 - name: VmWare Hypervisor

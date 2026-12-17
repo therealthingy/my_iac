@@ -1,0 +1,74 @@
+---
+# Equivalent command (for adding IPv6 address): `sudo ip addr add {{ pif.ipv6_ula }} dev {{ pif.if_name }}`
+# VALIDATE (show ip addresses): `ip -6 address show dev eth0`
+# NOTE: DNS entries here affect name resolution capabilities of docker containers !!  (containers 'inherit' config from host)
+- name: ifconfig via netplan
+  block:
+    # VERIFY:
+    #   - Daemon itself: `systemctl status` {`systemd-networkd`,`ifupdown` (`networking` service),`network-manager`} -> Active ?!
+    #   - IF: `networkctl` {`list`,`status <interface>`}
+    #   - `netplan status <interface>`
+    - name: Deploy netplan config file
+      ansible.builtin.template:
+        src: networking/netplan_rules.yaml.j2 # TODO: INLINE ONCE SUPPORTED BY MODULE
+        dest: /etc/netplan/999-server_if.yaml
+        mode: 0600
+
+    ## NOTE: IPv6:
+    ##   - `net.ipv6.conf.<interface>.temp_valid_lft`:  Default: 604800 (7 days)
+    ##   - `   "        "            .temp_prefered_lft`: Default: 86400 (1 day)
+    ##   - `   "        "            .use_tempaddr`: Preference 4 *Privacy Extensions* (0 = disabled, 1 = enabled, but prefer public, > 1 = enable, but prefer temporary)
+    #- name: Netplan workaround unsupported settings     # TODO: Merge in netplan once supported (or remove if default no longer causes ULA 2 be removed)
+    #  ansible.posix.sysctl:
+    #    name: 'net.ipv6.conf.{{ pif.if_name }}.temp_valid_lft'   # Otherwise ULA gets removed ??
+    #    value: 129600
+    #    state: present
+
+    ## NOTE: Via netplan definitions: `ipv6-privacy: true`
+    ## Will only take effect after reboot
+    ## VERIFY: `ip -6 a show eth0 |grep ip6-privacy`
+    #- name: Enable IPv6 Privacy Extensions  (4 better privacy)
+    #  ansible.posix.sysctl:
+    #    name: 'net.ipv6.conf.{{ item }}.use_tempaddr'
+    #    value: 2
+    #    state: present
+    #  become: true
+    #  with_items:
+    #    - 'all'
+    #    - 'default'
+
+    - name: Make sure NetworkManager doesn't interfere w/ `systemd-networkd`
+      block:
+        - name: Check if NetworkManager is installed
+          ansible.builtin.shell:
+            cmd: dpkg-query -W -f='${db:Status-Status}' network-manager
+          failed_when: false
+          changed_when: false
+          register: pkg_status_network_manager
+          become: false
+
+        - name: Block interface from being managed by NetworkManager
+          ansible.builtin.template:
+            src: networking/network_manager-blacklist.conf.j2
+            dest: /etc/NetworkManager/conf.d/10-globally-managed-devices.conf
+            mode: 0600
+          when: pkg_status_network_manager.stdout == "installed"
+  notify: apply `netplan` config
+  become: true
+  when: pif is defined
+
+- name: "WORKAROUND: docker service -- Reset IPv6 ULA"
+  block:
+    - name: Add systemd service
+      ansible.builtin.template:
+        src: networking/docker-fix-ipv6.service.j2
+        dest: /etc/systemd/system/docker-fix-ipv6.service
+        force: true
+        mode: 0644
+
+    # ( NOTE: VERIFY: `systemctl status docker-fix-ipv6` )
+    - name: Enable service
+      ansible.builtin.systemd_service:
+        name: docker-fix-ipv6
+        enabled: true
+  become: true

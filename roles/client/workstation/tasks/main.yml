@@ -101,7 +101,7 @@
 
     - name: Install Latex
       ansible.builtin.include_tasks: package-latex.yml
-      when: install_latex == True
+      when: install_latex
 
 - name: '[Darwin] Install "additional" apps'
   block:
@@ -137,7 +137,8 @@
             owner: "{{ user.name }}"
             group: "{{ user.group_name }}"
             mode: 0755
-        - name: Copy config
+
+        - name: Deploy config
           ansible.builtin.template:
             src: apps/joplin.css.j2
             dest: "/{{ os_homedir }}/{{ user.name }}/.config/joplin-desktop/userstyle.css"
@@ -152,7 +153,8 @@
         - name: Set variables (as facts)
           ansible.builtin.set_fact:
             syncthing_global_conf_file_target_dir: "/{{ os_homedir }}/{{ user.name }}/"
-        - name: Copy config file
+
+        - name: Deploy config file
           ansible.builtin.template:
             src: stglobalignore.j2
             dest: "{{ syncthing_global_conf_file_target_dir }}/.stglobalignore"

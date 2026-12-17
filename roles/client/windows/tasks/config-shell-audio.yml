@@ -6,6 +6,7 @@
         name: DisableStartupSound
         data: 1
         type: dword
+        
     - ansible.windows.win_regedit:
         path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\EditionOverrides
         name: UserSetting_DisableStartupSound

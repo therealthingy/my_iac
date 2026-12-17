@@ -1,0 +1,53 @@
+---
+- name: "[Darwin] hblock"
+  block:
+    - name: Install
+      community.general.homebrew:
+        name: hblock
+      become: false
+
+    - name: Config hblock
+      block:
+        - name: Create dir
+          ansible.builtin.file:
+            path: /etc/hblock.d
+            state: directory
+            owner: root
+            group: wheel
+            mode: 0755
+
+        - name: Deploy config
+          ansible.builtin.template:
+            src: "apps/hblock/{{ config_file }}.j2"
+            dest: "/etc/hblock.d/{{ config_file }}"
+            owner: root
+            group: wheel
+            mode: 0644
+          with_items:
+            - header
+            - blacklist.list
+            - whitelist.list
+          loop_control:
+            loop_var: config_file
+
+        - name: Setup cron job
+          block:
+            - name: Get path of hblock exec
+              ansible.builtin.shell: which hblock
+              register: result_hblock
+              changed_when: false
+
+            - name: Add cron job
+              ansible.builtin.cron:
+                name: hblock autoupdate
+                minute: "0"
+                hour: "18"
+                dom: "*/3"
+                month: "*"
+                dow: "*"
+                user: root
+                job: "{{ result_hblock.stdout }} -H /etc/hblock.d/header -A /etc/hblock.d/whitelist.list -D /etc/hblock.d/blacklist.list -q"
+      become: true
+  when:
+    - not (hw_hypervisor | default('') | length > 0)
+    - ansible_facts.os_family == 'Darwin' # TODO: Add Ubuntu

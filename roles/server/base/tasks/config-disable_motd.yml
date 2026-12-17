@@ -1,0 +1,10 @@
+---
+- name: Disable motd msges
+  ansible.builtin.include_tasks: config-disable_motd_fragment.yml
+  loop_control:
+    loop_var: motd_file
+  with_items:
+    - 91-contract-ua-esm-status
+    - 50-motd-news
+    - 10-help-text
+  when: ansible_facts.distribution == 'Ubuntu'

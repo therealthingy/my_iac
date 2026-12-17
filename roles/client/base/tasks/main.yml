@@ -1,33 +1,5 @@
 ---
-- name: Install Desktop environment
-  block:
-    - name: "[Debian]"
-      ansible.builtin.apt:
-        name:
-          #- tasksel
-          - gdm3
-          - gnome-session
-        state: present
-      when: ansible_facts.distribution == 'Debian'
-    - name: "[Ubuntu Server]"
-      block:
-        - name: Gather package facts
-          ansible.builtin.package_facts:
-            manager: auto
-        - name: Install
-          ansible.builtin.apt:
-            name:
-              - ubuntu-desktop
-              - task-gnome-desktop
-              - baobab # Disk space usage analyzer
-              # TODO: vanilla-gnome-desktop vanilla-gnome-default-settings
-            state: present
-          when: "'ubuntu-desktop' in ansible_facts.packages"
-  become: true
-  when: ansible_facts.os_family != 'Darwin'
-
 - ansible.builtin.import_tasks: packages.yml
 
-- ansible.builtin.import_tasks: config.yml
-- ansible.builtin.include_tasks: linux/config-firefox.yml
-  when: ansible_facts.os_family != 'Darwin'
+- ansible.builtin.import_tasks: darwin/config.yml
+  when: ansible_facts.os_family == 'Darwin'

@@ -1,9 +1,9 @@
 ---
 - ansible.builtin.import_tasks: packages.yml
 
-- name: Copy scripts
+- name: Deploy scripts
   block:
-    - name: Copy Scripts
+    - name: Deploy Scripts
       ansible.builtin.template:
         src: "{{ script_file.src }}.j2"
         dest: "{{ script_file.dest_dir }}/{{ script_file.src }}"

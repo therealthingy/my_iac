@@ -23,8 +23,7 @@
       become: true
       when: ansible_facts.os_family != 'Darwin'
 
-- name: Install VSCodium
-  ansible.builtin.import_tasks: package-vscodium.yml
+- ansible.builtin.import_tasks: package_config-vscodium.yml
 
 #- name: Install GUI hexeditor
 #  block:
@@ -50,6 +49,7 @@
         - community.general.homebrew:
             name:
               - ghidra
+
         - name: "[Darwin] Post Install -- Finder integration"
           ansible.builtin.unarchive:
             src: "apps/Ghidra.app.tgz"
@@ -57,6 +57,7 @@
             creates: Ghidra.app
       become: false
       when: ansible_facts.os_family == 'Darwin'
+
     - name: "[Debian/Ubuntu]"
       community.general.flatpak:
         name:
@@ -74,6 +75,7 @@
         state: latest
       become: false
       when: ansible_facts.os_family == 'Darwin'
+
     #- name: '[Debian/Ubuntu] Install flatpak packages'
     #  community.general.flatpak:
     #    name:
@@ -81,6 +83,7 @@
     #    state: present
     #  become: true
     #  when: ansible_facts.os_family != 'Darwin'
+
     - name: Fix Sourcetree git-crypt # SEE: https://jira.atlassian.com/browse/SRCTREE-2511
       ansible.builtin.file:
         src: "{{ homebrew_prefix }}/bin/git-crypt"
@@ -89,35 +92,7 @@
       become: false
       when: ansible_facts.os_family == 'Darwin'
 
-- name: WezTerm
-  block:
-    - name: "[Debian/Ubuntu] Prepare 4 install"
-      block:
-        - name: WezTerm - Add apt repo
-          ansible.builtin.deb822_repository:
-            name: wezterm-fury
-            uris: https://apt.fury.io/wez/
-            suites: "*"
-            components: "*"
-            signed_by: https://apt.fury.io/wez/gpg.key
-          register: wezterm_added
-        - name: WezTerm - Update apt cache
-          ansible.builtin.apt:
-            update_cache: true
-          when: wezterm_added.changed == True
-      become: true
-      when: ansible_facts.os_family != 'Darwin'
-    #
-    - name: "[Darwin / Debian/Ubuntu] Install"
-      ansible.builtin.package:
-        name: wezterm
-      become: "{{ package_manager_become }}"
-
-    - name: Config
-      ansible.builtin.template:
-        src: wezterm.lua.j2
-        dest: "/{{ os_homedir }}/{{ user.name }}/.wezterm.lua"
-      become: false
+- ansible.builtin.import_tasks: package_config-wez_term.yml
 
 - name: Install db tools
   block:
@@ -134,6 +109,7 @@
         loop_var: homebrew_cask
       become: false
       when: ansible_facts.os_family == 'Darwin'
+
     - name: "[Debian/Ubuntu] Install flatpak packages"
       community.general.flatpak:
         name:
@@ -142,6 +118,34 @@
         state: present
       become: true
       when: ansible_facts.os_family != 'Darwin'
+
+- name: Administration tool -- Ansible
+  block:
+    - name: Install package
+      community.general.pipx:
+        name: "{{ pip_package }}" # ( On ansible host: Doesn't actually make sense as it MUST already be installed … )
+        state: latest
+        install_deps: true
+        executable: pipx
+      with_items:
+        # MISC. tools
+        - ansible
+      loop_control:
+        loop_var: pip_package
+
+    - name: Inject linter
+      community.general.pipx:
+        name: "{{ package.name }}"
+        state: inject
+        inject_packages: "{{ package.packages }}"
+        executable: pipx
+      with_items:
+        - name: "ansible"
+          packages: ["ansible-lint[yamllint]"]
+      loop_control:
+        loop_var: package
+  become: false
+  when: not (hw_hypervisor | default('') | length > 0)
 
 - name: Install misc. tools
   block:

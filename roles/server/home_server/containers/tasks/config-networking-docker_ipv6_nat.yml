@@ -1,0 +1,68 @@
+---
+# TODO: WORKAROUND -- Fix routing: Currently IPv6 w/ NAT (https://blog.widodh.nl/2017/04/docker-containers-with-ipv6-behind-nat/)
+#                                  since network prefix (provided by ISP) changes constantly :/
+- name: Configure IPv6 NAT
+  block:
+    - name: Firewall
+      block:
+        - name: Uninstall other 'firewalls'
+          ansible.builtin.apt:
+            name:
+              - ufw
+              - firewalld
+            state: absent
+
+        - name: Install nftables
+          ansible.builtin.apt:
+            name: nftables
+            state: present
+
+    # VERIFY:
+    #   - `sudo nft list ruleset`
+    #   - Docker container connectivity: `docker run -it --rm nicolaka/netshoot ping6 -c 3 google.com`
+    - name: Add nftables rules
+      ansible.builtin.blockinfile:
+        path: /etc/nftables.conf
+        block: |
+          table ip6 nat {
+              chain PREROUTING {
+                  type nat hook prerouting priority dstnat; policy accept;
+              }
+
+              chain INPUT {
+                  type nat hook input priority 100; policy accept;
+              }
+
+              chain OUTPUT {
+                  type nat hook output priority -100; policy accept;
+              }
+
+              chain POSTROUTING {
+                  type nat hook postrouting priority srcnat; policy accept;
+                  # Docker IPv6 sNAT
+                  oifname != "docker0" ip6 saddr 2001:db8::/32 masquerade
+              }
+          }
+      notify: restart nftables
+
+    - name: Enable nftables
+      ansible.builtin.service:
+        name: nftables
+        enabled: true
+  become: true
+  when:
+    - docker_ipv6_conf is defined  and  docker_ipv6_conf.prefix == "2001:db8"
+    - ansible_facts.os_family != 'Darwin'
+
+######################
+
+# NOTE:
+#   - Equivalent command: `docker network create --subnet="2001:db8:1::/48" --ipv6 {{ reverse_proxy_docker_network }}`
+#   - Might require a `sudo systemctl restart docker` on the first run
+- name: "Docker: Create a network w/ IPv6 IPAM config"
+  community.docker.docker_network:
+    name: "{{ reverse_proxy_docker_network }}"
+    enable_ipv6: true
+    ipam_config:
+      - subnet: "{{ docker_ipv6_conf.prefix }}:1::/{{ (docker_ipv6_conf.prefix_cidr + 16) | int }}"
+  become: false

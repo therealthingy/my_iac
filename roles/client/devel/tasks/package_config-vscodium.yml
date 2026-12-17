@@ -1,0 +1,51 @@
+---
+- name: Install
+  block:
+    - name: "[Debian/Ubuntu]"
+      block:
+        - ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/base/tasks/linux/helper-add_apt_repo.yml"
+          vars:
+            apt_name: vscodium
+            apt_uri: https://download.vscodium.com/debs
+            apt_suite: vscodium
+            apt_component: main
+            apt_key: https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg
+
+        # CHECK via: `apt-cache policy`  ('Pin-Priority': https://wiki.ubuntuusers.de/Apt-Pinning/#Werte-fuer-Pin-Priority)
+        - name: VSCodium - Pin apt repo
+          ansible.builtin.template:
+            src: "{{ playbook_dir }}/roles/common/base/templates/linux/apt-pin.pref.j2"
+            dest: /etc/apt/preferences.d/vscodium.pref
+            owner: root
+            group: root
+            mode: 0644
+          vars:
+            apt_pin_packages:
+              - target: "origin download.vscodium.com"
+
+        - name: VSCodium - Install it
+          ansible.builtin.apt:
+            name: codium
+            state: present
+      become: true
+      when: ansible_facts.os_family != 'Darwin'
+
+    - name: "[Darwin]"
+      community.general.homebrew_cask:
+        # Development/Editors
+        name: vscodium
+        state: latest
+      become: false
+      when: ansible_facts.os_family == 'Darwin'
+
+##########################################################################
+
+- name: Config
+  block:
+    - ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/devel_base/tasks/helper-git_clone_fallback.yml"
+      vars:
+        repo_name: therealthingy/vscodium-settings_sync.git
+        repo_git_host: github.com
+        dest: "/{{ os_homedir }}/{{ user.name }}/.config/vscodium-settings_sync/"
+  become: false
+  when: git_config is defined  or  ansible_facts.os_family == 'Darwin'   # TODO: As it's a private repo (atm)

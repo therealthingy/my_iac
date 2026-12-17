@@ -1,0 +1,6 @@
+---
+- ansible.builtin.import_tasks: config-cloud_init.yml
+
+- ansible.builtin.import_tasks: config-networking-docker_ipv6_nat.yml
+
+- ansible.builtin.import_tasks: config-networking-ifconfig.yml
