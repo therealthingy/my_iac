@@ -1,0 +1,44 @@
+---
+# TODO: Add passphrase (if applicable) 2 keychain or ssh-agent
+
+- name: Deploy ssh keys
+  block:
+    - name: Create dir
+      ansible.builtin.file:
+        path: "/{{ os_homedir }}/{{ user.name }}/.ssh/{{ subdir | default(omit) }}/"
+        state: directory
+        owner: "{{ user.name }}"
+        group: "{{ user.group_name }}"
+        mode: 0755
+
+    - name: Deploy ssh sk
+      ansible.builtin.copy:
+        content: "{{ ssh_key.sk }}"
+        dest: "/{{ os_homedir }}/{{ user.name }}/.ssh/{{ subdir | default(omit) }}/{{ ssh_key.host }}"
+        mode: 0600
+      with_items: "{{ ssh_keys }}"
+      loop_control:
+        loop_var: ssh_key
+
+    - name: Deploy ssh pk
+      ansible.builtin.copy:
+        content: "{{ ssh_key.pk }}"
+        dest: "/{{ os_homedir }}/{{ user.name }}/.ssh/{{ subdir | default(omit) }}/{{ ssh_key.host }}.pub"
+        mode: 0644
+      with_items: "{{ ssh_keys }}"
+      loop_control:
+        loop_var: ssh_key
+
+    - name: Ssh config - Generate
+      ansible.builtin.template:
+        src: ssh_config.j2
+        dest: "/{{ os_homedir }}/{{ user.name }}/.ssh/{{ subdir | default(omit) }}/config"
+
+    - name: Ssh config - Include in main file
+      ansible.builtin.lineinfile:
+        path: "/{{ os_homedir }}/{{ user.name }}/.ssh/config"
+        search_string: "Include vcss/config"
+        line: "Include vcss/config"
+        create: true
+      when: subdir is defined
+  become: false

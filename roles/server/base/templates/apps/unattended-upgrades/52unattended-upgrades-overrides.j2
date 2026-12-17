@@ -1,0 +1,66 @@
+//
+// {{ ansible_managed }}
+//
+
+// ---  Origins  ---
+{%- set unattended_upgrades_security_only = unattended_upgrades_security_only | default(True) %}
+// NOTE: See `apt-cache policy` for origins
+Unattended-Upgrade::Origins-Pattern
+{
+{%- if ansible_facts.distribution == 'Debian' %}
+        // --  Debian origins  --
+        "origin=Debian,codename=${distro_codename},label=Debian-Security"
+        "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
+        "origin=Debian,codename=${distro_codename},label=Debian";
+        "origin=Debian,codename=${distro_codename}-updates";
+        "origin=Debian Backports,codename=${distro_codename}-backports,label=Debian Backports";
+{%-   if hw_is_rpi %}
+        // --  Raspberry Pi OS origins  --
+        "origin=Raspbian,codename=${distro_codename},label=Raspbian";
+        "origin=Raspberry Pi Foundation,codename=${distro_codename},label=Raspberry Pi Foundation";
+{%   endif %}
+{%- endif %}
+{%- if autoupdate_additional_allowed_origins is defined %}
+        // --  Additional origins  --
+        {{ autoupdate_additional_allowed_origins | indent(width=8) }}
+{%- endif %}
+};
+
+Unattended-Upgrade::Allowed-Origins
+{
+{%- if ansible_facts.distribution == 'Ubuntu' %}
+    "${distro_id} stable";
+    "${distro_id} ${distro_codename}-security";
+    "${distro_id} ${distro_codename}-updates";
+    "${distro_id} ${distro_codename}-backports";
+//  "${distro_id} ${distro_codename}-proposed-updates";
+{%- endif %}
+{%- if 'servers_home' in group_names %}
+        "Docker:${distro_codename}";
+{%- endif %}
+};
+
+// ---  Reporting  ---
+{% if notifications_mail is defined %}
+Unattended-Upgrade::Mail "root";                                                                 // Alias (see `/etc/aliases`) who should receive mail (setup by 'chriswayg.msmtp-mailer' role)
+Unattended-Upgrade::MailReport "on-change";                                                      // Verbosity (Possible values: "always", "only-on-error" or "on-change")
+{% endif %}
+
+// ---  MISC.  ---
+// Automatically repair an interrupted dpkg state before installing new updates (default = true)
+Unattended-Upgrade::AutoFixInterruptedDpkg "true";
+
+Unattended-Upgrade::MinimalSteps "true";
+
+// -  Cleanup  -
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+Unattended-Upgrade::Remove-New-Unused-Dependencies "true";
+
+// -  Reboots  -
+Unattended-Upgrade::Automatic-Reboot {% if unattended_upgrades_auto_reboot | default(false) -%}"true"{%- else -%}"false"{%- endif -%};
+Unattended-Upgrade::Automatic-Reboot-WithUsers "true";   // (default = true)
+Unattended-Upgrade::Automatic-Reboot-Time "{{ autoupdate_reboot_time | default('04:00', true) }}";     // 24H format
+
+Unattended-Upgrade::InstallOnShutdown "false";

@@ -1,28 +1,19 @@
 ---
-- name: Traefik
-  ansible.builtin.import_tasks: service-traefik.yml
-
-- name: Bitwarden
-  ansible.builtin.import_tasks: service-bitwarden.yml
-
-- name: Download Services
-  ansible.builtin.import_tasks: service-dl_services.yml
-
-- name: Copyparty
-  ansible.builtin.import_tasks: service-copyparty.yml
-
-- name: Immich
-  ansible.builtin.import_tasks: service-immich.yml
-
-- name: Wireguard VPN
-  ansible.builtin.import_tasks: service-vpn.yml
-
-- name: Pihole
-  ansible.builtin.import_tasks: service-pihole.yml
+- ansible.builtin.include_tasks: "{{ included_service }}"
+  loop:
+    - service-traefik.yml
+    - service-bitwarden.yml
+    - service-dl_services.yml
+    - service-vpn.yml
+    - service-copyparty.yml
+    - service-immich.yml
+    - service-pihole.yml
+  loop_control:
+    loop_var: included_service
 
 # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$  TODO: Derive `volumes` from `compose`  $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
 - name: Setup containers
-  ansible.builtin.include_tasks: setup_containers.yml
+  ansible.builtin.include_tasks: helper-setup_containers.yml
   loop_control:
     loop_var: container
   with_items:

@@ -1,18 +1,18 @@
 ---
-- name: restart unattended-upgrades service
+- name: restart `unattended-upgrades` service
   ansible.builtin.service:
     name: unattended-upgrades
     state: restarted
   become: true
 
 # TAKEN FROM: https://github.com/mrlesmithjr/ansible-netplan/blob/master/handlers/main.yml
-- name: Generating Netplan Configuration
+- name: generate `netplan` config
   command: netplan generate
   listen: netplan generate config
   notify: netplan apply config
   become: true
 
-- name: Applying Netplan Configuration
+- name: apply `netplan` config
   command: netplan apply
   #listen: netplan apply config
   become: true

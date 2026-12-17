@@ -1,7 +1,7 @@
 ---
 # $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$  TODO: Derive `volumes` from `compose`  $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
 - name: Setup containers
-  ansible.builtin.import_tasks: setup_containers.yml
+  ansible.builtin.import_tasks: helper-setup_containers.yml
   vars:
     container:
       name: bitwarden

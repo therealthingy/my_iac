@@ -1,12 +1,12 @@
 ---
 - name: Install flatpak
   block:
-    - name: Install dependencies
+    - name: flatpak - Install dependencies
       ansible.builtin.apt:
         name: dirmngr
         state: present
 
-    - name: Install it
+    - name: flatpak - Install it
       ansible.builtin.apt:
         name: flatpak
         state: present
@@ -16,7 +16,6 @@
     #    name: gnome-software-plugin-flatpak
     #    state: present
     #    install_recommends: true
-  when: ansible_facts.os_family == 'Debian'
   become: true
 
 - name: Add the flathub flatpak repository

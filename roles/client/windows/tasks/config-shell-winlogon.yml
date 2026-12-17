@@ -8,6 +8,7 @@
       data: 1
       type: dword
       state: present
+      
   - name: Windows Lock Screen - Disable Slideshows
     ansible.windows.win_regedit:
       path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization

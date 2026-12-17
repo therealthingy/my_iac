@@ -1,7 +1,7 @@
 ---
 # SEE ALSO: https://github.com/stkrzysiak/windows-playbook-scoop/blob/master/tasks/taskbar.yml
 
-- include_tasks: reg_hkcu_default_user.yml
+- include_tasks: helper-reg_hkcu_default_user.yml
   vars:
     reg_hkcu_keys:
       # Start menu alignment
@@ -35,7 +35,7 @@
 
 # TODO: Broken …
 #- name: Set shortcuts
-#  include_tasks: reg_hkcu_default_user.yml
+#  include_tasks: helper-reg_hkcu_default_user.yml
 #  vars:
 #    reg_hkcu_keys:
 #      - path_wo_hkcu: Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband

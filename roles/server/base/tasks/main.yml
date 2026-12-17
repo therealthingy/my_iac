@@ -1,169 +1,15 @@
 ---
-# Check run-level: `systemctl get-default`  //  Change run-level: `systemctl set-default multi-user.target`  (run-levels: multi-user.target, graphical.target)
-- name: Change default target to multi-user.target
+# CHECK run-level: `systemctl get-default`
+# CHANGE run-level: `systemctl set-default multi-user.target`  (run-levels: multi-user.target, graphical.target)
+- name: Change default target 2 `multi-user.target`
   ansible.builtin.file:
     src: /usr/lib/systemd/system/multi-user.target
     dest: /etc/systemd/system/default.target
     state: link
   become: true
 
-- name: Install msmtp-mailer + set it up (for e.g., mailing for notifications)
-  block:
-    - name: Set config as vars for role
-      ansible.builtin.set_fact:
-        msmtp_accounts:
-          - account: notifications
-            host: "{{ notifications_mail.smtp_host }}"
-            port: "{{ notifications_mail.smtp_port }}"
-            auth: "on"
-            from: "{{ notifications_mail.smtp_username }}"
-            user: "{{ notifications_mail.smtp_username }}"
-            password: "{{ notifications_mail.smtp_password }}"
-        msmtp_alias_default: "{{ notifications_mail.system_admin_mail }}" # Affects aliases in `/etc/aliases`
-        msmtp_log: false
-        msmtp_remove_mtas: true
-        msmtp_default_account: notifications
-        msmtp_domain: "{{ domainname }}"
-    - name: "Run 'chriswayg.msmtp-mailer' role"
-      ansible.builtin.include_role:
-        name: chriswayg.msmtp-mailer
-  become: true # UGLY workaround since `become` isn't allowed in `include_role`
-  when: notifications_mail is defined
+- ansible.builtin.import_tasks: config-disable_motd.yml
 
-- ansible.builtin.import_tasks: config-unattended_updates.yml
-
-- name: Firewall
-  block:
-    - name: Uninstall other 'firewalls'
-      ansible.builtin.apt:
-        name:
-          - ufw
-          - firewalld
-        state: absent
-    - name: Install nftables
-      ansible.builtin.apt:
-        name: nftables
-        state: present
-  become: true
-
-# Equivalent command: `docker network create --subnet="2001:db8:1::/48" --ipv6 {{ reverse_proxy_docker_network }}`
-# NOTE: Might require a `sudo systemctl restart docker` on the first run
-- name: "Docker: Create a network w/ IPv6 IPAM config"
-  community.docker.docker_network:
-    name: "{{ reverse_proxy_docker_network }}"
-    enable_ipv6: true
-    ipam_config:
-      - subnet: "{{ docker_ipv6_conf.prefix }}:1::/{{ (docker_ipv6_conf.prefix_cidr + 16)|int }}"
-  become: false
-  when: "'servers_home' in group_names"
-
-# Equivalent command (for adding IPv6 address): `sudo ip addr add {{ pif.ipv6_ula }} dev {{ pif.if_name }}`
-# VALIDATE (show ip addresses): `ip -6 address show dev eth0`
-# NOTE: DNS entries here affect name resolution capabilities of docker containers !!  (containers 'inherit' config from host)
-- name: Network config
-  block:
-    # !!  WARNING: Removing it will require manual config of NIC's IF (e.g., `/etc/netplan/999-server_if.yaml`)  !!
-    - name: Rmv cloud-init
-      block:
-        - name: Remove package
-          ansible.builtin.apt:
-            name: cloud-init
-            state: absent
-            purge: true
-        - name: Shutdown services, sockets and timers
-          ansible.builtin.service:
-            name: "{{ cloud_init_service }}"
-            state: stopped
-            enabled: false
-          failed_when: false
-          loop_control:
-            loop_var: cloud_init_service
-          with_items:
-            - cloud-init.service
-            - cloud-init-local.service
-            - cloud-init.target
-            - cloud-init-hotplugd.socket
-        - name: Cleanup
-          ansible.builtin.file:
-            path: "{{ cloud_init_file }}"
-            state: absent
-          loop_control:
-            loop_var: cloud_init_file
-          with_items:
-            - /etc/systemd/system/cloud-init.service
-            - /etc/systemd/system/cloud-init.target.wants
-            - /etc/systemd/system/cloud-init-local.service
-            - /etc/systemd/system/cloud-init-local.service.d
-            - /etc/systemd/system/cloud-init-hotplugd.socket
-            - /etc/systemd/system/sshd-keygen@.service.d/disable-sshd-keygen-if-cloud-init-active.conf
-            - /etc/cloud/
-            - /var/lib/cloud/
-            - /etc/netplan/50-cloud-init.yaml
-      when: ansible_facts.distribution == 'Ubuntu'
-
-    - name: Network config
-      block:
-        # VERIFY:
-        #   - Daemon itself: `systemctl status` {`systemd-networkd`,`ifupdown` (`networking` service),`network-manager`} -> Active ?!
-        #   - IF: `networkctl` {`list`,`status <interface>`}
-        #   - `netplan status <interface>`
-        - ansible.builtin.template:
-            src: if--netplan_rules.yaml.j2 # TODO: INLINE ONCE SUPPORTED BY MODULE
-            dest: /etc/netplan/999-server_if.yaml
-            mode: 0600
-
-        ## NOTE: IPv6:
-        ##   - `net.ipv6.conf.<interface>.temp_valid_lft`:  Default: 604800 (7 days)
-        ##   - `   "        "            .temp_prefered_lft`: Default: 86400 (1 day)
-        ##   - `   "        "            .use_tempaddr`: Preference 4 *Privacy Extensions* (0 = disabled, 1 = enabled, but prefer public, > 1 = enable, but prefer temporary)
-        #- name: Netplan workaround unsupported settings     # TODO: Merge in netplan once supported (or remove if default no longer causes ULA 2 be removed)
-        #  ansible.posix.sysctl:
-        #    name: 'net.ipv6.conf.{{ pif.if_name }}.temp_valid_lft'   # Otherwise ULA gets removed ??
-        #    value: 129600
-        #    state: present
-
-        # Make sure NetworkManager doesn't interfere w/ systemd-networkd
-        - name: Check if NetworkManager is installed
-          ansible.builtin.shell:
-            cmd: dpkg-query -l network-manager
-          failed_when: false
-          changed_when: false
-          register: result_networkmgr_installed
-          become: false
-        - name: Block interface from being managed by NetworkManager
-          ansible.builtin.template:
-            src: if--network_manager-blacklist.conf.j2
-            dest: /etc/NetworkManager/conf.d/10-globally-managed-devices.conf
-            mode: 0600
-          when: result_networkmgr_installed.rc == 0
-      notify: Applying Netplan Configuration
-      when: "pif is defined"
-
-    - name: "WORKAROUND: docker service -- Reset IPv6 ULA"
-      block:
-        - name: Add systemd service
-          ansible.builtin.template:
-            src: if--docker-fix-ipv6.service.j2
-            dest: /etc/systemd/system/docker-fix-ipv6.service
-            force: true
-            mode: 0644
-        - name: Enable service
-          # ( NOTE: VERIFY: `systemctl status docker-fix-ipv6` )
-          ansible.builtin.systemd_service:
-            name: docker-fix-ipv6
-            enabled: true
-  become: true
-
-- name: Disable motd msges
-  ansible.builtin.include_tasks: disable_motd_fragment.yml
-  loop_control:
-    loop_var: motd_file
-  with_items:
-    - 91-contract-ua-esm-status
-    - 50-motd-news
-    - 10-help-text
-  when: ansible_facts.distribution == 'Ubuntu'
-#
 #- name: Install login system stats script
 #  ansible.builtin.template:
 #    src: zprofile.j2
@@ -173,3 +19,8 @@
 #    mode: 0644
 #  become: true
 
+- ansible.builtin.import_tasks: package_config-unattended_updates.yml
+
+- ansible.builtin.import_tasks: config-mailing.yml
+
+- ansible.builtin.import_tasks: config-networking.yml

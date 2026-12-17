@@ -1,0 +1,22 @@
+---
+- name: "[Debian/Ubuntu]"
+  block:
+    # NOTE: Equivalent commands:
+    #   `wget -O - https://packages.mozilla.org/apt/repo-signing-key.gpg | sudo apt-key add -`; Show keys: `apt-key list`
+    #   `sudo add-apt-repository 'deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main'`
+    - name: Add apt signing key & repo
+      ansible.builtin.deb822_repository:
+        install_python_debian: true   # Fixes "[ERROR]: Task failed: Module failed: python3-debian is not installed, and install_python_debian is False"
+        name:  "{{ apt_name }}"
+        uris: "{{ apt_uri }}"
+        suites: "{{ apt_suite }}"
+        components: "{{ apt_component }}"
+        signed_by: "{{ apt_key | default(omit, true) }}"
+      register: apt_repo_added
+
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+      when: apt_repo_added.changed
+  become: true
+  when: ansible_facts.os_family != 'Darwin'

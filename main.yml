@@ -2,14 +2,14 @@
 ---
 - hosts: all
   roles:
-    - role: common
+    - role: common/base
       tags:
-        - common
+        - base
 
 # --  "System specific"  --
 - hosts: clients_devel, clients_media, clients_workstation
   roles:
-    - role: power_user
+    - role: common/power_user
     - role: client/base
   vars:
     wallpaper: "/System/Library/Desktop Pictures/Solid Colors/Stone.png" # TODO: GNOME wallpaper
@@ -24,7 +24,7 @@
 
 - hosts: clients_devel
   roles:
-    - role: devel_base
+    - role: common/devel_base
     - role: client/devel
       tags:
         - client_devel
@@ -51,8 +51,8 @@
 
 - hosts: servers_devel
   roles:
-    - role: power_user
-    - role: devel_base
+    - role: common/power_user
+    - role: common/devel_base
   tags:
     - dev_server
 

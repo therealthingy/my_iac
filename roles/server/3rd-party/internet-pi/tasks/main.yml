@@ -8,6 +8,7 @@
           ansible.builtin.stat:
             path: "./roles/server/3rd-party/internet-pi/.git/"
           register: git_already_cloned
+          
         - name: Clone it  (in a hacky way 2 avoid git non-empty dir err)
           ansible.builtin.shell: "{{ item }}"
           with_items:
@@ -48,6 +49,7 @@
                       line: ""
                     - regex: '^    ports:\n      - 9100:9100$\n'
                       line: ""
+
                 - name: "globally"
                   ansible.builtin.replace:
                     path: "./roles/server/3rd-party/internet-pi/templates/docker-compose.yml.j2"
@@ -89,4 +91,4 @@
   ansible.builtin.include_tasks: tasks/internet-monitoring.yml # NOTE: `import_task` parses it immediately (which won't work as not yet existent)
   when:
     - monitoring_enable
-    - git_already_cloned.stat.exists == True # handlers didn't exist yet, leading 2 "ERROR! The requested handler 'Restart internet-monitoring' was not found in either the main handlers list nor in the listening handlers list"  -> THUS: Run it @ 2nd time
+    - git_already_cloned.stat.exists # handlers didn't exist yet, leading 2 "ERROR! The requested handler 'Restart internet-monitoring' was not found in either the main handlers list nor in the listening handlers list"  -> THUS: Run it @ 2nd time

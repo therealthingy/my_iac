@@ -2,7 +2,7 @@
 # SEE ALSO: https://github.com/stkrzysiak/windows-playbook-scoop/blob/master/tasks/explorer.yml
 
 - name: 'Set Explorer "start page" 2 the Computer view'
-  include_tasks: reg_hkcu_default_user.yml
+  include_tasks: helper-reg_hkcu_default_user.yml
   vars:
     reg_hkcu_keys:
       - path_wo_hkcu: Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
@@ -11,7 +11,7 @@
         type: dword
 
 - name: Show file extensions
-  include_tasks: reg_hkcu_default_user.yml
+  include_tasks: helper-reg_hkcu_default_user.yml
   vars:
     reg_hkcu_keys:
       - path_wo_hkcu: Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced

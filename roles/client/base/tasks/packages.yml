@@ -1,114 +1,27 @@
 ---
-# apt -- show installed packages: `apt list --installed`
-# ---------------------------------------------------------
-- name: Cleanup
-  block:
-    # ( Deps of `task-gnome-desktop` )
-    - name: "[Debian/Ubuntu] Uninstall unnecessary apt packages (mostly Gnome stuff)"
-      ansible.builtin.apt:
-        name:
-          - gnome-shell-extension-prefs
-          - ubuntu-advantage-desktop-daemon
-          # --  Games  --
-          - aisleriot
-          - gnome-2048
-          - gnome-chess
-          - gnome-mahjongg
-          - gnome-mines
-          - gnome-sudoku
-          - gnome-klotski
-          - gnome-robots
-          - five-or-more
-          - four-in-a-row
-          - hitori
-          - lightsoff
-          - gnome-nibbles
-          - quadrapassel
-          - swell-foop
-          - iagno
-          - tali
-          - gnome-taquin
-          - gnome-tetravex
-          # --  Apps  --
-          - gnome-clocks
-          - gnome-calendar
-          - gnome-contacts
-          - gnome-documents
-          - endeavour # previously: gnome-todo
-          - gnome-maps
-          - gnome-music
-          - "*rhythmbox*"
-          - gnome-weather
-          - transmission*
-          - libreoffice*
-          - totem # Media player
-          - evolution # Mail
-          - thunderbird*
-          - simple-scan
-          - cheese # NOTE: 'cheese-common', 'libcheese-gtk25' & 'libcheese8' are required by the Settings app (package 'unity-control-center')
-          - "shotwell*"
-          - zutty # Useless terminal emulator
-        state: absent
-        purge: true
-        clean: true
-        autoremove: true
-    - name: "[Debian/Ubuntu] (Re)Install missing stuff"
-      ansible.builtin.apt:
-        name:
-          - nautilus # Gets rmved mysteriously …
-          - ptyxis
-          - seahorse # "gnome-keyring" frontend
-        state: present
-  become: true
-  when: ansible_facts.os_family == 'Debian'
-# ---------------------------------------------------------
+- ansible.builtin.include_tasks: "{{ item }}"
+  loop:
+    - linux/package_config-gnome.yml
+    - linux/package_config-firefox.yml
+    - linux/package_config-conky.yml
+  when: ansible_facts.os_family != 'Darwin'
 
-- name: Administration tool -- Ansible
-  block:
-    - name: Install package
-      community.general.pipx:
-        name: "{{ pip_package }}" # ( On ansible host: Doesn't actually make sense as it MUST already be installed … )
-        state: latest
-        install_deps: true
-        executable: pipx
-      with_items:
-        # MISC. tools
-        - ansible
-      loop_control:
-        loop_var: pip_package
-    - name: Inject linter
-      community.general.pipx:
-        name: "{{ package.name }}"
-        state: inject
-        inject_packages: "{{ package.packages }}"
-        executable: pipx
-      with_items:
-        - name: "ansible"
-          packages: ["ansible-lint[yamllint]"]
-      loop_control:
-        loop_var: package
-  become: false
-  when: not (hw_hypervisor | default('') | length > 0)
+######################
 
 - name: Install required Ansible related packages
   block:
     - name: apt
       ansible.builtin.apt:
         name:
-          - python3-psutil # Required for `dconf` module
+          - python3-psutil # Required 4 `dconf` module
           - python3-apt # Required by Ansible modules
           - dconf-cli
           - dconf-editor
         state: present
-    - name: Install flatpak
+
+    - name: Install `flatpak`
       ansible.builtin.import_tasks: linux/package-flatpak.yml
   become: true
-  when: ansible_facts.os_family != 'Darwin'
-
-- ansible.builtin.include_tasks: "{{ item }}"
-  loop:
-    - linux/package-firefox.yml
-    - linux/package-conky.yml
   when: ansible_facts.os_family != 'Darwin'
 
 - name: Install blackhole # System audio capture
@@ -119,6 +32,53 @@
   become: false
   when: ansible_facts.os_family == 'Darwin'
 
+######################
+
+- name: '[Darwin] Install "Office stuff" (I)' # TODO: Add flatpak counterparts 4 linux & check whether VM
+  community.general.homebrew_cask:
+    name: "{{ homebrew_cask }}"
+    state: latest
+  with_items:
+    # Office
+    - drawio
+    - slidepilot
+  loop_control:
+    loop_var: homebrew_cask
+  become: false
+  when: ansible_facts.os_family == 'Darwin'
+
+- name: Brave
+  block:
+    - ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/base/tasks/linux/helper-add_apt_repo.yml"
+      vars:
+        apt_name: brave-browser-release
+        apt_uri: https://brave-browser-apt-release.s3.brave.com/
+        apt_suite: stable
+        apt_component: main
+        apt_key: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+
+    - name: "[Darwin / Debian/Ubuntu] Install"
+      ansible.builtin.package:
+        name: brave-browser
+      become: "{{ package_manager_become }}"
+
+- name: Install archiving related stuff
+  block:
+    - name: "[Darwin] Install homebrew packages" # TODO: Add flatpak counterparts 4 Linux & check whether VM
+      community.general.homebrew_cask:
+        name: "{{ homebrew_cask }}"
+        state: latest
+      with_items:
+        # Package
+        - keka
+        - pacifist
+      loop_control:
+        loop_var: homebrew_cask
+      become: false
+      when: ansible_facts.os_family == 'Darwin'
+
+######################
+
 - name: 'Install "convenience" tools'
   block:
     - name: "[Debian/Ubuntu]"
@@ -128,6 +88,7 @@
         state: present
       become: true
       when: ansible_facts.os_family != 'Darwin'
+
     - name: "[Darwin]"
       community.general.homebrew:
         name:
@@ -136,7 +97,7 @@
       become: false
       when: ansible_facts.os_family == 'Darwin'
 
-- name: 'Install "Office stuff"'
+- name: 'Install "Office stuff" (II)'
   block:
     - name: "[Darwin]"
       community.general.homebrew:
@@ -165,6 +126,7 @@
             state: latest
             install_deps: true
             executable: pipx
+
         - name: Inject package
           community.general.pipx:
             name: ocrmypdf
@@ -177,26 +139,14 @@
     - name: "[Darwin / Debian/Ubuntu]"
       ansible.builtin.package:
         name:
-          - pandoc # Converts b/w doc formats
           - aspell
           - ispell
           - hunspell
+          - pandoc # Converts b/w doc formats
+          - img2pdf
           #- pdfgrep
           - qpdf # USE CASE: Rmv pdf password  (also dep of ocrmypdf)
           - ghostscript # Rasterization/rendering of pdf/postscript  (also dep of ocrmypdf)
-          - img2pdf
-
-    - name: "[Darwin] Install homebrew packages" # TODO: Add flatpak counterparts 4 linux & check whether VM
-      community.general.homebrew_cask:
-        name: "{{ homebrew_cask }}"
-        state: latest
-      with_items:
-        # Office
-        - drawio
-        - slidepilot
-      loop_control:
-        loop_var: homebrew_cask
-      when: ansible_facts.os_family == 'Darwin'
   become: "{{ package_manager_become }}"
 
 - name: Install internet related stuff
@@ -207,36 +157,11 @@
         state: latest
       with_items:
         # Internet/Browsers
-        - brave-browser
         - tor-browser
       loop_control:
         loop_var: homebrew_cask
       become: false
       when: ansible_facts.os_family == 'Darwin'
-
-- name: Brave
-  block:
-    - name: "[Debian/Ubuntu] Prepare 4 install"
-      block:
-        - name: Brave - Add apt signing key & repo
-          ansible.builtin.deb822_repository:
-            name: brave-browser-release
-            uris: https://brave-browser-apt-release.s3.brave.com/
-            suites: stable
-            components: main
-            signed_by: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
-          register: brave_repo_added
-        - name: Brave - Update apt cache
-          ansible.builtin.apt:
-            update_cache: true
-          when: brave_repo_added.changed == True
-      become: true
-      when: ansible_facts.os_family != 'Darwin'
-    #
-    - name: "[Darwin / Debian/Ubuntu] Install"
-      ansible.builtin.package:
-        name: brave-browser
-      become: "{{ package_manager_become }}"
 
 - name: Install security related stuff
   block:
@@ -251,21 +176,6 @@
         - suspicious-package
         - taskexplorer
         - whatsyoursign
-      loop_control:
-        loop_var: homebrew_cask
-      become: false
-      when: ansible_facts.os_family == 'Darwin'
-
-- name: Install archiving related stuff
-  block:
-    - name: "[Darwin] Install homebrew packages" # TODO: Add flatpak counterparts 4 linux & check whether VM
-      community.general.homebrew_cask:
-        name: "{{ homebrew_cask }}"
-        state: latest
-      with_items:
-        # Package
-        - keka
-        - pacifist
       loop_control:
         loop_var: homebrew_cask
       become: false

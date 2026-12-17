@@ -1,0 +1,29 @@
+---
+- name: Install G00g13 bazel
+  block:
+    - name: "[Ubuntu/Debian]"
+      block:
+        - ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/base/tasks/linux/helper-add_apt_repo.yml"
+          vars:
+            apt_name: bazel
+            apt_uri: https://storage.googleapis.com/bazel-apt
+            apt_suite: stable
+            apt_component: jdk1.8
+            apt_key: https://bazel.build/bazel-release.pub.gpg
+
+        - name: bazel - Install dependencies
+          ansible.builtin.apt:
+            name:
+              - apt-transport-https
+              - curl
+              - gnupg
+      become: true
+      when:
+        - ansible_facts.os_family != 'Darwin'
+
+    - name: Install it
+      ansible.builtin.package:
+        name: bazel
+      become: "{{ package_manager_become }}"
+  when:
+    - not (ansible_facts.os_family != 'Darwin'  and  ansible_facts.architecture != 'x86_64') # $$$$$$$$$$$$$$$$$ TODO: RMV ONCE ARM IS SUPPORTED

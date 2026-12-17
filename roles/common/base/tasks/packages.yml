@@ -1,0 +1,137 @@
+---
+- name: "[Darwin] PRE-requisites"
+  block:
+    - name: Install CLI tools
+      ansible.builtin.include_role:
+        # Equivalent 2 `xcode-select --install`
+        name: elliotweiser.osx-command-line-tools
+
+    # TODO: pip-review: cannot trust the Python interpreter at /opt/homebrew. Another account can change it. Remove that access with `chmod g-w,o-w /opt/homebrew`, or run `pipx reinstall pip-review` with a trusted Python interpreter.
+    #    -> Reset by task "Ensure proper permissions and ownership on homebrew_brew_bin_path dirs."
+    - name: Install homebrew
+      ansible.builtin.include_role:
+        name: geerlingguy.mac.homebrew
+  when: ansible_facts.os_family == 'Darwin'
+
+- name: Update packages
+  block:
+    - name: "[Debian/Ubuntu]"
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+        upgrade: dist
+        clean: true
+        autoremove: true
+        allow_downgrade: true
+      become: true
+      when: ansible_facts.os_family != 'Darwin'
+
+    - name: "[Darwin]"
+      community.general.homebrew:
+        update_homebrew: true
+      become: false
+      when: ansible_facts.os_family == 'Darwin'
+
+- name: "[Darwin] Install packages"
+  community.general.homebrew:
+    name:
+      # File archiving/Compression:
+      - gnu-tar
+      - xz
+      # Git:
+      - git-crypt
+  become: false
+  when: ansible_facts.os_family == 'Darwin'
+
+- name: "[Debian/Ubuntu] Install packages"
+  ansible.builtin.apt:
+    name:
+      # Administration:
+      - sudo
+      - openssh-client
+      - needrestart # NOTE: 2 check whether reboot is pending: `sudo needrestart -r i`   (required 4 login motd)
+      # Files:
+      - lsof
+      - nano
+      # File archiving/Compression:
+      - tar
+      - xz-utils
+      # Privacy:
+      - cryptsetup
+      # FS stuff:
+      - btrfs-progs # btrfs maintenance
+      # Backup:
+      - timeshift
+      # Misc.:
+      - irqbalance # Daemon to balance interrupts for SMP systems
+    state: present
+  become: true
+  when: ansible_facts.os_family != 'Darwin'
+
+- name: "[Debian/Ubuntu] Firmware updater"
+  ansible.builtin.apt:
+    name: fwupd
+    state: present
+  become: true
+  when:
+    - ansible_facts.os_family != 'Darwin'
+    - hw_is_rpi == False
+    - not (hw_hypervisor | default('') | length > 0)
+
+- name: "[Ubuntu] Install proprietary extra stuff (codecs, fonts, …)"
+  ansible.builtin.apt:
+    name: ubuntu-restricted-extras
+  when: ansible_facts.os_family == 'Ubuntu'
+
+- name: "[Darwin / Debian/Ubuntu]"
+  ansible.builtin.package:
+    name:
+      - colordiff
+      # Administration:
+      - htop
+      # File archiving:
+      - pigz
+      - pbzip2
+      # Networking:
+      - curl
+      - wget
+  become: "{{ package_manager_become }}"
+
+#- name: htop config
+#  ansible.builtin.template:
+#    src: '{{ common_package_file.src }}.j2'
+#    dest: '{{ common_package_file.dest }}'
+#    owner: '{{ user.name }}'
+#    group: '{{ user.group_name }}'
+#    mode: 0644
+#  become: false
+#  with_items:
+#   # htop:
+#    - src: 'apps/htoprc'                                   # Config file which changes when using the UI
+#      dest: '/{{ os_homedir }}/{{ user.name }}/.htoprc'
+#  loop_control:
+#    loop_var: common_package_file
+
+- name: "[Darwin / Debian/Ubuntu]"
+  ansible.builtin.include_tasks: "{{ item }}"
+  loop:
+    - package_config-nvim.yml
+    - packages_config-python.yml
+    - package_config-ssh.yml
+
+#- name: Install scripts
+#  ansible.builtin.template:
+#    src: "linux/{{ script.name }}.j2"
+#    dest: "{{ script.dest_dir if script.dest_dir is defined else '/usr/local/bin' }}/{{ script.name }}"
+#    owner: "{{ script.owner if script.owner is defined else 'root' }}"
+#    group: "{{ script.group if script.group is defined else 'root' }}"
+#    mode: 0755
+#  loop_control:
+#    loop_var: script
+#  with_items:
+#    #- name: linux/luks-sparse_helper # LUKS sparse file helper
+#    # TODO: DOESN'T WORK on Pi w/ dropbear   (results in "Error: Timeout reached while waiting for askpass.")
+#    - name: linux/luks-passwordless_reboot # LUKS passwordless reboot
+#      dest_dir: "/usr/local/sbin"
+#  become: true
+#  when: ansible_facts.os_family != 'Darwin'

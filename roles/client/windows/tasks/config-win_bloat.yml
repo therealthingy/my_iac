@@ -375,6 +375,7 @@
         data: 3
         type: dword
         state: present
+        
     - name: M$ Account - Disable M$ Account Sign-in Assistant service
       ansible.windows.win_service:
         name: wlidsvc

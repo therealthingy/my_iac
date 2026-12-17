@@ -1,0 +1,53 @@
+---
+- ansible.builtin.import_tasks: config-locale.yml
+
+- name: "Set timezone 2 '{{ timezone }}'"
+  # ( NOTE: VERIFY: )
+  #   GNU/Linux `sudo dpkg-reconfigure tzdata`
+  #   Darwin: `sudo systemsetup -gettimezone`
+  community.general.timezone:
+    name: "{{ timezone }}"
+  become: true
+
+- ansible.builtin.import_tasks: config-hostname.yml
+
+- ansible.builtin.import_tasks: config-keyboard.yml
+
+- ansible.builtin.include_tasks: "{{ included_common_config_task }}"
+  loop:
+    - linux/config-grub.yml
+    - linux/config-swapfile.yml
+  loop_control:
+    loop_var: included_common_config_task
+  when: ansible_facts.os_family != 'Darwin'
+
+- name: "[Ubuntu] Delete `cloud-init` password-less `sudo`"
+  ansible.builtin.file:
+    path: /etc/sudoers.d/90-cloud-init-users
+    state: absent
+  become: true
+  when: ansible_facts.distribution == 'Ubuntu'
+
+- name: "Enable password-less `sudo` 4 '{{ user.name }}'"
+  ansible.builtin.template:
+    src: passwordless_sudo.j2 # TODO: INLINE ONCE SUPPORTED BY MODULE
+    dest: "/etc/sudoers.d/010_{{ user.name }}-nopasswd"
+    owner: root
+    group: "{{ 'wheel' if ansible_facts.os_family == 'Darwin' else 'root' }}"
+    mode: 0440
+    validate: visudo -cf %s
+  become: true
+  when: passwordless_sudo_enabled | default(false)
+
+## NOTE: Via netplan definitions: `ipv6-privacy: true`
+## Will only take effect after reboot
+## VERIFY: `ip -6 a show eth0 |grep ip6-privacy`
+#- name: Enable IPv6 Privacy Extensions  (4 better privacy)
+#  ansible.posix.sysctl:
+#    name: 'net.ipv6.conf.{{ item }}.use_tempaddr'
+#    value: 2
+#    state: present
+#  become: true
+#  with_items:
+#    - 'all'
+#    - 'default'

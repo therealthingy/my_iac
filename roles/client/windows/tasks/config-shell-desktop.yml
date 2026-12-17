@@ -19,6 +19,7 @@
         #data: 'C:\Windows\Web\Wallpaper\Windows\img0.jpg'
         type: string
         state: absent
+
     - name: Turn off standard wallpaper image policy globally
       ansible.windows.win_regedit:
         path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
@@ -26,9 +27,9 @@
         #data: ""
         type: string
         state: absent
-    #
+
     - name: Clear current wallpaper + Set solid colors
-      include_tasks: reg_hkcu_default_user.yml
+      include_tasks: helper-reg_hkcu_default_user.yml
       vars:
         reg_hkcu_keys:
           - path_wo_hkcu: Control Panel\Desktop

@@ -23,13 +23,13 @@
 #        state: present
 
 - name: Install packages
-  include_tasks: choco.yml
+  include_tasks: util-choco.yml
   with_items: "{{ choco_packages }}"
   loop_control:
     loop_var: choco_package
 
 - name: "[Non-VM] Install packages"
-  include_tasks: choco.yml
+  include_tasks: util-choco.yml
   vars:
     package: choco_package
   with_items: "{{ choco_packages }}"

@@ -1,0 +1,66 @@
+---
+# --  Ubuntu Firefox  --
+# TODO: (CURRENTLY 4 UBUNTU: temporary workaround 2 ensure on Ubuntu apt-version gets installed (better performance + 3rd party integrations like video download plugins))  --
+- name: "[Ubuntu] Ensure no Firefox snap is / will be installed"
+  block:
+    - ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/base/tasks/linux/helper-add_apt_repo.yml"
+      vars:
+        apt_name: mozilla
+        apt_uri: https://packages.mozilla.org/apt
+        apt_suite: mozilla
+        apt_component: main
+        apt_key: https://packages.mozilla.org/apt/repo-signing-key.gpg
+
+    # CHECK via: `apt-cache policy`  ('Pin-Priority': https://wiki.ubuntuusers.de/Apt-Pinning/#Werte-fuer-Pin-Priority)
+    - name: Pin apt repo
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/roles/common/base/templates/linux/apt-pin.pref.j2"
+        dest: /etc/apt/preferences.d/canonical-snap-firefox-block.pref
+        owner: root
+        group: root
+        mode: 0644
+      vars:
+        apt_pin_packages:
+          - target: "origin packages.mozilla.org"
+            priority: 1001
+          - name: "firefox*"
+            target: "release o=Ubuntu"
+            priority: -1
+
+    #TODO -- UNATTENDED UPGRADES: echo 'Unattended-Upgrade::Allowed-Origins:: "LP-PPA-mozillateam:${distro_codename}";' | sudo tee /etc/apt/apt.conf.d/51unattended-upgrades-firefox
+  become: true
+  when: ansible_facts.distribution == 'Ubuntu'
+
+- name: Install
+  ansible.builtin.apt:
+    name: "{{ firefox_package_name }}"
+  become: true
+  when: ansible_facts.os_family != 'Darwin'
+
+##########################################################################
+
+- name: Firefox - Create dir
+  ansible.builtin.file:
+    path: /etc/firefox/policies/
+    state: directory
+  become: true
+
+- name: Firefox - Deploy policies
+  ansible.builtin.copy:
+    src: files/apps/firefox-policies.json
+    dest: /etc/firefox/policies/policies.json
+  become: true
+
+- name: Autostart
+  block:
+    - name: Firefox - Create dir
+      ansible.builtin.file:
+        path: "/{{ os_homedir }}/{{ user.name }}/.config/autostart/"
+        state: directory
+
+    - name: Firefox - Autostart on login
+      ansible.builtin.file:
+        src: "/usr/share/applications/{{ firefox_package_name }}.desktop"
+        dest: "/{{ os_homedir }}/{{ user.name }}/.config/autostart/{{ firefox_package_name }}.desktop"
+        state: link
+  become: false

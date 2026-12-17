@@ -1,5 +1,25 @@
 # Ansible Playbook 4 setting up my machines
 
+
+- cache ssh key 4 playbook run
+
+- revise networking
+
+- cloud-init conflicts
+
+- add packages:
+  - nfs-common
+  - prometheus-node-exporter
+
+
+
+
+
+
+
+
+
+
 ## TODOs
 ### Windows
 - CONFIG  FF settings:
@@ -308,6 +328,7 @@
 - Mac only user-wide settings: `ansible-playbook -i ~/.ansible-inventory.yml  ~/Documents/devel/my_iac/main.yml --limit local_mac, --tags user_config,`
 
 - Cache SSH passphrase: `eval `ssh-agent` && ssh-add ~/.ssh/<cert-file>`
+
 - Exec 4 specific client: **`ansible-playbook --vault-pass-file ~/.ansible-vault main.yml`**
   - Flags:
     - `--ask-vault-pass`  (when not using `--vault-pass-file <file>`)

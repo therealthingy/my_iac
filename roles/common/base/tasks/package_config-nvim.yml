@@ -1,0 +1,24 @@
+---
+- name: "[Darwin / Debian/Ubuntu] Install nvim"
+  ansible.builtin.package:
+    name: neovim
+  become: "{{ package_manager_become }}"
+
+##########################################################################
+
+- name: '[Debian/Ubuntu] nvim -- Set "alternatives"'
+  community.general.alternatives:
+    name: "{{ common_nvim_alt.name }}"
+    link: "{{ common_nvim_alt.link }}"
+    path: "{{ common_nvim_alt.path }}"
+  loop_control:
+    loop_var: common_nvim_alt
+  with_items:
+    #- name: editor
+    #  link: /usr/bin/editor
+    #  path: /usr/bin/nvim
+    - name: vi
+      link: /usr/bin/vi
+      path: /usr/bin/nvim
+  when: ansible_facts.os_family != 'Darwin'
+  become: true

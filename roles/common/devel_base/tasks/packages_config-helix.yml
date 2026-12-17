@@ -1,0 +1,82 @@
+---
+- name: PACKAGE
+  block:
+    - name: Install it
+      ansible.builtin.package:
+        name: helix
+      become: "{{ package_manager_become }}"
+
+    #
+    #TODO: Once installation 4 Ubuntu added …
+    #- name: '[Linux] helix -- Set "alternatives"'
+    #  community.general.alternatives:
+    #    name: editor
+    #    link: /usr/bin/editor
+    #    path: /usr/bin/hx
+    #  when: ansible_facts.os_family != 'Darwin'
+    #  become: true
+
+    - name: LSPs
+      block:
+        - name: "[Darwin]" # TODO: UBUNTU
+          community.general.homebrew:
+            name:
+              - bash-language-server
+              - sql-language-server
+              - lua-language-server
+              - yaml-language-server
+              - ansible-language-server
+              - taplo
+              - texlab
+          when: ansible_facts.os_family == 'Darwin'
+
+        - name: "[Darwin / Debian/Ubuntu]"
+          block:
+            - name: Install packages
+              community.general.pipx:
+                name: "{{ pip_package }}"
+                state: latest
+                install_deps: true
+                executable: pipx
+              with_items:
+                # Helix
+                - python-lsp-server
+                - debugpy
+                # VSCode   (TODO: ALSO REQUIRED 4 HELIX ??!)
+                - ruff-lsp
+              loop_control:
+                loop_var: pip_package
+
+            - name: Inject packages
+              community.general.pipx:
+                name: "{{ package.name }}"
+                state: inject
+                inject_packages: "{{ package.packages }}"
+                executable: pipx
+              with_items:
+                - name: "python-lsp-server"
+                  packages: ["python-lsp-ruff", "python-lsp-black"]
+              loop_control:
+                loop_var: package
+      become: false
+
+    ##########################################################################
+
+    - name: Config
+      block:
+        - name: Create dir
+          ansible.builtin.file:
+            path: "/{{ os_homedir }}/{{ user.name }}/.config/helix/"
+            state: directory
+
+        - name: Deploy files
+          ansible.builtin.template:
+            src: "apps/helix/{{ item }}.j2"
+            dest: "/{{ os_homedir }}/{{ user.name }}/.config/helix/{{ item }}"
+          with_items:
+            - config.toml
+            - languages.toml
+      become: false
+
+  # TODO: Ubuntu: https://helix-editor.vercel.app/start-here/installation
+  when: ansible_facts.os_family == 'Darwin'

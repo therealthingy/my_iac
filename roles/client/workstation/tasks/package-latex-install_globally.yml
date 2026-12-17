@@ -16,6 +16,7 @@
           changed_when: false
           check_mode: false
           register: result_latexmk_command
+          
         - name: Install
           ansible.builtin.command: "tlmgr install {{ latex_package }}"
           become: true

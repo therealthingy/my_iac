@@ -1,0 +1,22 @@
+---
+- name: "[Debian/Ubuntu] WezTerm - Add apt signing key & repo"
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/base/tasks/linux/helper-add_apt_repo.yml"
+  vars:
+    apt_name: wezterm-fury
+    apt_uri: https://apt.fury.io/wez/
+    apt_suite: "*"
+    apt_component: "*"
+    apt_key: https://apt.fury.io/wez/gpg.key
+
+- name: "[Darwin / Debian/Ubuntu] Install"
+  ansible.builtin.package:
+    name: wezterm
+  become: "{{ package_manager_become }}"
+
+##########################################################################
+
+- name: Config
+  ansible.builtin.template:
+    src: apps/wezterm.lua.j2
+    dest: "/{{ os_homedir }}/{{ user.name }}/.wezterm.lua"
+  become: false
