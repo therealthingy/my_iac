@@ -1,10 +1,19 @@
 ---
-- name: "[Darwin / Debian/Ubuntu]" # (!!  ALSO REQUIRED FOR ZSH  !!)
+- name: "[Darwin / Debian/Ubuntu]" # (!!  ALSO REQUIRED 4 ZSH  !!)
   ansible.builtin.package:
     name:
       - git
       - git-lfs
   become: "{{ package_manager_become }}"
+
+#########################
+
+- name: "[Darwin] git-crypt"
+  community.general.homebrew:
+    name:
+      - git-crypt
+  become: false
+  when: ansible_facts.os_family == 'Darwin'
 
 ##########################################################################
 

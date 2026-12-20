@@ -13,8 +13,6 @@
       with_items:
         - src: "git-update_repos"
           dest_dir: "/{{ os_homedir }}/{{ user.name }}/.local/bin/"
-      #owner: '{{ user.name }}'
-      #group: '{{ user.group_name }}'
       loop_control:
         loop_var: script_file
   become: false

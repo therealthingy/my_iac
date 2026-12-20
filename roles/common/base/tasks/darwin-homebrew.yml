@@ -1,0 +1,15 @@
+---
+- name: "[Darwin] Homebrew"
+  block:
+    - name: Install Apple CLI tools
+      ansible.builtin.include_role:
+        # Equivalent 2 `xcode-select --install`
+        name: elliotweiser.osx-command-line-tools
+
+    # TODO: pip-review: cannot trust the Python interpreter at /opt/homebrew. Another account can change it. Remove that access with `chmod g-w,o-w /opt/homebrew`, or run `pipx reinstall pip-review` with a trusted Python interpreter.
+    #    -> Reset by task "Ensure proper permissions and ownership on homebrew_brew_bin_path dirs."
+    # WORKAROUND: `chmod -R g-w,o-w /opt/homebrew`
+    - name: Install homebrew
+      ansible.builtin.include_role:
+        name: geerlingguy.mac.homebrew
+  when: ansible_facts.os_family == 'Darwin'

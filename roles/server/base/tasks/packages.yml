@@ -1,0 +1,22 @@
+---
+- ansible.builtin.import_tasks: package_config-unattended_updates.yml
+
+- name: "[Debian/Ubuntu]"
+  ansible.builtin.apt:
+    name:
+      - nfs-common # Client (server: `nfs-kernel-server`)
+      #- prometheus-node-exporter
+    state: present
+  become: true
+  when: ansible_facts.os_family != 'Darwin'
+
+- name: "[Debian/Ubuntu] irqbalance"
+  ansible.builtin.apt:
+    name:
+      # Misc.:
+      - irqbalance # Daemon 2 balance interrupts 4 SMP systems (2 avoid CPU 0 hitting 100% si (SW interrupt))
+    state: present
+  become: true
+  when:
+    - ansible_facts.os_family != 'Darwin'
+    - hw_hypervisor | default('') | length > 0

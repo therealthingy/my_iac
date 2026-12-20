@@ -1,19 +1,6 @@
 # Ansible Playbook 4 setting up my machines
 
 
-- add packages:
-  - nfs-common
-  - prometheus-node-exporter
-
-
-
-
-
-
-
-
-
-
 ## TODOs
 ### Windows
 - CONFIG  FF settings:

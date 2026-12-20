@@ -1,0 +1,22 @@
+---
+# CHECK run-level: `systemctl get-default`
+# CHANGE run-level: `systemctl set-default multi-user.target`  (run-levels: multi-user.target, graphical.target)
+- name: Change default target 2 `multi-user.target`
+  ansible.builtin.file:
+    src: /usr/lib/systemd/system/multi-user.target
+    dest: /etc/systemd/system/default.target
+    state: link
+  become: true
+
+- ansible.builtin.import_tasks: config-disable_motd.yml
+
+#- name: Install login system stats script
+#  ansible.builtin.template:
+#    src: zprofile.j2
+#    dest: /etc/zsh/zprofile
+#    owner: root
+#    group: root
+#    mode: 0644
+#  become: true
+
+- ansible.builtin.import_tasks: config-mailing.yml

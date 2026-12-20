@@ -1,9 +1,28 @@
 ---
-- ansible.builtin.import_tasks: linux/packages_config-distro_repos.yml
+- ansible.builtin.import_tasks: config.yml
 
-- ansible.builtin.include_tasks: "{{ included_common_task }}"
-  loop:
-    - config.yml
-    - packages.yml
-  loop_control:
-    loop_var: included_common_task
+- name: Packages
+  block:
+    - ansible.builtin.import_tasks: linux/packages_config-distro_repos.yml
+    - ansible.builtin.import_tasks: darwin-homebrew.yml
+
+    - name: Update packages
+      block:
+        - name: "[Debian/Ubuntu]"
+          ansible.builtin.apt:
+            update_cache: true
+            cache_valid_time: 3600
+            upgrade: dist
+            clean: true
+            autoremove: true
+            allow_downgrade: true
+          become: true
+          when: ansible_facts.os_family != 'Darwin'
+
+        - name: "[Darwin]"
+          community.general.homebrew:
+            update_homebrew: true
+          become: false
+          when: ansible_facts.os_family == 'Darwin'
+
+    - ansible.builtin.import_tasks: packages.yml

@@ -1,20 +1,20 @@
 ---
 - name: Install network tools
   block:
-    - name: "[Darwin] Install homebrew packages"
+    - name: "[Darwin]"
       community.general.homebrew_cask:
         name: "{{ homebrew_cask }}"
         state: latest
       with_items:
         # Network
         - wireshark-app
-          #sudo_password: "{{ ansible_become_pass }}"   TODO: Doesn't work when not passwordless: https://github.com/ansible-collections/community.general/issues/4957
+      #sudo_password: "{{ ansible_become_pass }}"   TODO: Doesn't work when not passwordless: https://github.com/ansible-collections/community.general/issues/4957
       loop_control:
         loop_var: homebrew_cask
       become: false
       when: ansible_facts.os_family == 'Darwin'
 
-    - name: "[Debian/Ubuntu] Install apt packages"
+    - name: "[Debian/Ubuntu]"
       ansible.builtin.apt:
         name:
           # NOTE: Reconfigure "capture packets as non-superuser" => `sudo dpkg-reconfigure wireshark-common`
@@ -66,35 +66,37 @@
       become: true
       when: ansible_facts.os_family != 'Darwin'
 
-- name: Install git tools
+- name: Git tools
   block:
-    - name: "[Darwin] Install homebrew packages"
-      community.general.homebrew_cask:
-        # Development
-        name: sourcetree
-        state: latest
-      become: false
-      when: ansible_facts.os_family == 'Darwin'
+    - name: Git GUI tools
+      block:
+        - name: "[Darwin] Sourcetree"
+          block:
+            - name: Install
+              community.general.homebrew_cask:
+                # Development
+                name: sourcetree
+                state: latest
 
-    #- name: '[Debian/Ubuntu] Install flatpak packages'
-    #  community.general.flatpak:
-    #    name:
-    #      - com.syntevo.SmartGit
-    #    state: present
-    #  become: true
-    #  when: ansible_facts.os_family != 'Darwin'
+            - name: Fix Sourcetree git-crypt # SEE: https://jira.atlassian.com/browse/SRCTREE-2511
+              ansible.builtin.file:
+                src: "{{ homebrew_prefix }}/bin/git-crypt"
+                dest: /Applications/Sourcetree.app/Contents/Resources/git_local/bin/git-crypt
+                state: link
+          become: false
+          when: ansible_facts.os_family == 'Darwin'
 
-    - name: Fix Sourcetree git-crypt # SEE: https://jira.atlassian.com/browse/SRCTREE-2511
-      ansible.builtin.file:
-        src: "{{ homebrew_prefix }}/bin/git-crypt"
-        dest: /Applications/Sourcetree.app/Contents/Resources/git_local/bin/git-crypt
-        state: link
-      become: false
-      when: ansible_facts.os_family == 'Darwin'
+        #- name: '[Debian/Ubuntu] Install flatpak packages'
+        #  community.general.flatpak:
+        #    name:
+        #      - com.syntevo.SmartGit
+        #    state: present
+        #  become: true
+        #  when: ansible_facts.os_family != 'Darwin'
 
 - ansible.builtin.import_tasks: package_config-wez_term.yml
 
-- name: Install db tools
+- name: DB tools
   block:
     - name: "[Darwin] Install homebrew packages" # TODO: Add flatpak counterparts 4 linux & check whether VM
       community.general.homebrew_cask:
@@ -103,8 +105,8 @@
       with_items:
         # Development/DB
         - db-browser-for-sqlite
-        #- mysqlworkbench
         - sequel-ace
+        #- mysqlworkbench
       loop_control:
         loop_var: homebrew_cask
       become: false
@@ -147,7 +149,7 @@
   become: false
   when: not (hw_hypervisor | default('') | length > 0)
 
-- name: Install misc. tools
+- name: Misc. tools
   block:
     - name: "[Darwin] Install homebrew packages" # TODO: Add flatpak counterparts 4 Linux & check whether VM
       community.general.homebrew_cask:

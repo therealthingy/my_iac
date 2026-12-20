@@ -136,3 +136,10 @@
       when: ansible_facts.distribution == 'Ubuntu'
       become: true
   when: ansible_facts.os_family != 'Darwin'
+
+######################
+
+- name: "[Ubuntu] Install proprietary extra stuff (codecs, fonts, …)"
+  ansible.builtin.apt:
+    name: ubuntu-restricted-extras
+  when: ansible_facts.os_family == 'Ubuntu'
