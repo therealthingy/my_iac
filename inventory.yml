@@ -41,7 +41,6 @@ all:
           unattended_upgrades_auto_reboot: false # Due 2 LUKS disk encryption
           #
           sshd:
-            port: 2233
             x11_enabled: "yes"
             authorized_keys:
               - user: gg

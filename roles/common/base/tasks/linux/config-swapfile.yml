@@ -116,7 +116,7 @@
           ansible.builtin.command: mkswap {{ swap.file.path }}
           when: >
             ('rc' in swap_file_is_formatted and swap_file_is_formatted.rc > 0)
-            or swap_file_created.changed
+            or swap_file_created is changed
 
         - name: Add swap entry to fstab
           ansible.posix.mount:
@@ -134,6 +134,6 @@
           # or has been disabled to change its params
           when: >
             ('rc' in swap_is_enabled and swap_is_enabled.rc != 0)
-            or swap_disabled.changed
+            or swap_disabled is changed
   become: true
   when: swap is defined and swap.file is defined

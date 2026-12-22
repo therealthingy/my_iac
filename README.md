@@ -296,20 +296,22 @@
 
         - Create BTRFS sub-volumes:
           - ```bash
+            su -
+
             # VERIFY:
-            # sudo btrfs subvolume list /
+            # btrfs subvolume list /
 
             # Mount top-level BTRFS volume:
-            sudo mount -o subvolid=5 /dev/mapper/gg--deb--vm--vg-root /mnt
+            mount -o subvolid=5 /dev/mapper/gg--deb--vm--vg-root /mnt
 
             # Create the `@` subvolume:
-            sudo btrfs subvolume snapshot /mnt/@rootfs /mnt/@
+            btrfs subvolume snapshot /mnt/@rootfs /mnt/@
 
             # Create the `@home` subvolume:
-            sudo btrfs subvolume create /mnt/@home
+            btrfs subvolume create /mnt/@home
 
             # Move home dir:
-            sudo mv /mnt/@/home/* /mnt/@home/
+            mv /mnt/@/home/* /mnt/@home/
             ```
           - Update `/mnt/@/etc/fstab`:
             ```
@@ -321,15 +323,15 @@
         - Generate new initramfs (using dracut) + update bootloader:
           - ```bash
             # Unmount `/mnt`
-            sudo umount /mnt
+            umount /mnt
             ```
           - ```bash
             # Remount `@`:
-            sudo mount -o subvol=@ /dev/mapper/gg--deb--vm--vg-root /mnt
+            mount -o subvol=@ /dev/mapper/gg--deb--vm--vg-root /mnt
 
             # Prepare *chroot env*:
-            for i in /dev /dev/pts /proc /sys /run; do sudo mount -B $i /mnt$i; done
-            sudo chroot /mnt
+            for i in /dev /dev/pts /proc /sys /run; do mount -B $i /mnt$i; done
+            chroot /mnt
 
             # Mount all fs:
             mount -av
@@ -354,7 +356,7 @@
             exit
             ```
 
-        - `sudo reboot`
+        - `reboot`
 
         - ```bash
           # Delete old `@rootfs` subvolume:

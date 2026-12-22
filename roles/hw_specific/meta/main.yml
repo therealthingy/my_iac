@@ -1,4 +1,4 @@
 ---
 dependencies:
   - role: common/aux/gather_host_facts
-#  - role: docker # required by `rpi_fan_controller`
+#  - role: tools/docker # required by `rpi_fan_controller`

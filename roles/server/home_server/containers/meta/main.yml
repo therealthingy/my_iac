@@ -1,4 +1,4 @@
 ---
 dependencies:
   - role: common/aux/gather_host_facts
-  - role: docker
+  - role: tools/docker

@@ -17,6 +17,7 @@
       become: true
 
     # IMPORTANT: Requires this special indentation, otherwise other entries will be replaced !!
+    #   NOTE: VERIFY: `hostname --ip-address`
     - name: hostname - Fix hosts file
       ansible.builtin.lineinfile:
         path: /etc/hosts

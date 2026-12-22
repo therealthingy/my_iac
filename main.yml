@@ -11,15 +11,6 @@
   roles:
     - role: common/power_user
     - role: client/base
-  vars:
-    wallpaper: "/System/Library/Desktop Pictures/Solid Colors/Stone.png" # TODO: GNOME wallpaper
-    dock_fav_apps:
-      - "'org.gnome.Nautilus.desktop'"
-      - "'firefox.desktop'"
-      - "'brave-browser.desktop'"
-      #- "'codium.desktop'"
-      - "'org.gnome.Ptyxis.desktop'"
-      - "'org.gnome.SystemMonitor.desktop'"
   tags: client_base
 
 - hosts: clients_devel

@@ -130,7 +130,7 @@
 #            path: '{{ tlmgr_usertree }}/tlpkg/backups'
 #            state: directory
 #          when: ansible_facts.os_family == 'Darwin'
-#      when: tlmgr_usertree_created.changed
+#      when: tlmgr_usertree_created is changed
 #
 #    - name: Determine installed packages
 #      ansible.builtin.slurp: 'src={{ tlmgr_usertree }}/ansible-state'
