@@ -97,6 +97,7 @@ all:
               38636236316662653233656636346233366431376233663731363966393932366133356164666662
               3938633264333561300a633762303464643962313839383737356635353134356532646665356538
               30383835383664633736303534303162353834356562666133343138386339306230
+          #
           reverse_proxy_cert_acme_config:
             provider: !vault |
               $ANSIBLE_VAULT;1.1;AES256
@@ -289,6 +290,9 @@ all:
                 path: /data/ext/downloads/
                 users_rw: "gg"
                 rescan_sec: 900
+
+    servers_proxmox:
+      hosts:
 
     # --  "HW specific"  --
     hw_specific:

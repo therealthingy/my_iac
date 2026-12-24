@@ -1,25 +1,29 @@
 ---
-- name: '`unattended-upgrades` - Install'
-  ansible.builtin.package:
-    name: unattended-upgrades
-    state: present
-  become: true
+- name: '`unattended-upgrades`'
+  block:
+    - name: '`unattended-upgrades` - Install'
+      ansible.builtin.package:
+        name: unattended-upgrades
+        state: present
 
-# NOTE: To DEBUG, use `sudo unattended-upgrade --dry-run --debug`
-#       Log file: `cat /var/log/unattended-upgrades/unattended-upgrades.log`
-#       Service: `sudo systemctl status unattended-upgrades.service`
-- name: '`unattended-upgrades` - Deploy config files'
-  ansible.builtin.template:
-    src: "apps/unattended-upgrades/{{ unattended_update_config_file }}.j2"
-    dest: "/etc/apt/apt.conf.d/{{ unattended_update_config_file }}"
-    owner: root
-    group: root
-    mode: 0644
-  loop_control:
-    loop_var: unattended_update_config_file
-  with_items:
-    - 02confirmconfchanges
-    - 20auto-upgrades
-    - 52unattended-upgrades-overrides   # overrides 4 distro managed `50unattended-upgrades`
-  notify: restart `unattended-upgrades` service
+    # NOTE: To DEBUG, use `sudo unattended-upgrade --dry-run --debug`
+    #       Log file: `cat /var/log/unattended-upgrades/unattended-upgrades.log`
+    #       Service: `sudo systemctl status unattended-upgrades.service`
+    - name: '`unattended-upgrades` - Deploy config files'
+      ansible.builtin.template:
+        src: "apps/unattended-upgrades/{{ unattended_update_config_file }}.j2"
+        dest: "/etc/apt/apt.conf.d/{{ unattended_update_config_file }}"
+        owner: root
+        group: root
+        mode: 0644
+      loop_control:
+        loop_var: unattended_update_config_file
+      with_items:
+        - 02confirmconfchanges
+        - 20auto-upgrades
+        - 52unattended-upgrades-overrides   # overrides 4 distro managed `50unattended-upgrades`
+      notify: restart `unattended-upgrades` service
+
   become: true
+  # Proxmox has its own mechanism (`pve-daily-update.timer`)
+  when: "'servers_proxmox' not in group_names"

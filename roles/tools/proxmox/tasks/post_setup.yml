@@ -1,0 +1,100 @@
+---
+##############################################################
+# Relevant [PVE Post Install community script](https://community-scripts.org/docs/tools/pve/post-pve-install):
+#    `bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/post-pve-install.sh)"`
+- name: Enterprise repo
+  block:
+    - name: Disable enterprise repo
+      ansible.builtin.lineinfile:
+        path: /etc/apt/sources.list.d/pve-enterprise.sources
+        line: "Enabled: false"
+
+    - name: Add no-sub repo
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/base/tasks/linux/helper-add_apt_repo.yml"
+      vars:
+        apt_name: pve-install-repo # might already exist …
+        apt_uri: http://download.proxmox.com/debian/pve
+        apt_suite: "{{ ansible_facts['distribution_release'] }}"
+        apt_component: pve-no-subscription
+        apt_key: /etc/apt/keyrings/pve-install-repo.gpg
+  become: true
+
+- name: Disable Proxmox HA
+  ansible.builtin.systemd:
+    name: "{{ ha_service }}"
+    state: stopped
+    enabled: false
+  loop_control:
+    loop_var: ha_service
+  with_items:
+    - pve-ha-lrm
+    - pve-ha-crm
+  become: true
+
+- name: Disable Corosync # service which is required 4 clustering
+  ansible.builtin.systemd:
+    name: corosync
+    state: stopped
+    enabled: false
+  become: true
+##############################################################
+
+#
+# TODO: Consider moving the following stuff 2 Teraform …
+#
+#
+# TODO: terraform
+
+# TODO: Add mail recipient address instead 4 root user and add `--mailto-user root@pam` instead
+# SEE ALSO: https://forum.proxmox.com/threads/creating-the-notifications-cfg-file.162754/
+# VALIDATE:
+#   - Check `/etc/pve/notifications.cfg`
+#   - `pvesh get /cluster/notifications/endpoints/smtp`
+#   - SEND test MAIL: `sudo pvesh create /cluster/notifications/targets/notification_mail/test`
+- name: Setup notifications
+  block:
+    - name: Create target
+      ansible.builtin.command: >
+        pvesh create /cluster/notifications/endpoints/smtp
+        --name {{ notifications_mail.name | default("notification_mail") }}
+        --server {{ notifications_mail.smtp_host }}
+        --port {{ notifications_mail.smtp_port | default(587) | int }}
+        --mode {{ notifications_mail.smtp_enc | default("starttls") }}
+        --username {{ notifications_mail.smtp_username }}
+        --password {{ notifications_mail.smtp_password }}
+        --from-address {{ notifications_mail.smtp_username }}
+        --mailto {{ notifications_mail.system_admin_mail }}
+      register: pvesh_create
+      failed_when:
+        - pvesh_create.rc != 0
+        - "'already exists' not in pvesh_create.stderr"
+      changed_when: pvesh_create.rc == 0
+
+    - name: Create matcher
+      ansible.builtin.command: >
+        pvesh create /cluster/notifications/matchers
+        --name {{ notifications_mail.name | default("notification_mail") }}_matcher
+        --mode all
+        --target {{ notifications_mail.name | default("notification_mail") }}
+      register: pvesh_create
+      failed_when:
+        - pvesh_create.rc != 0
+        - "'already exists' not in pvesh_create.stderr"
+      changed_when: pvesh_create.rc == 0
+  when: notifications_mail is defined
+  become: true
+
+# ( TODO: TLS cert   (Datacenter -> ACME: DNS challenge (Challenge Plugins)); create cert 4 each node   ==> https://www.youtube.com/watch?v=VAJWUZ3sTSI&t=405s )
+
+- name: Download iso images
+  ansible.builtin.get_url:
+    url: "{{ iso_image }}"
+    dest: /var/lib/vz/template/iso/
+    mode: "0644"
+  loop_control:
+    loop_var: iso_image
+  with_items:
+    # Windows VirtIO; SEE: https://pve.proxmox.com/wiki/Windows_VirtIO_Drivers#virtio-win_Releases
+    - https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/virtio-win-0.1.302-1/virtio-win-0.1.302.iso
+  become: true
+  when: download_isos | default(false)

@@ -32,3 +32,26 @@
     validate: visudo -cf %s
   become: true
   when: passwordless_sudo_enabled | default(false)
+
+# NOTE: VERIFY:
+#   - CONFIG: `systemd-analyze cat-config systemd/journald.conf`
+#   - SIZE: `journalctl --disk-usage`
+#   - LOG LOCATION: `du -sh /run/log/journal /var/log/journal 2>/dev/null`
+- name: Volatile journal
+  block:
+    - name: "[Debian/Ubuntu] Create dir"
+      ansible.builtin.file:
+        path: /etc/systemd/journald.conf.d/
+        state: directory
+        mode: 0755
+
+    - name: "[Debian/Ubuntu] Volatile journal"
+      ansible.builtin.template:
+        src: linux/journald-volatile.conf.j2
+        dest: /etc/systemd/journald.conf.d/volatile.conf
+        mode: 0644
+  notify: restart systemd-journald
+  become: true
+  when:
+    - ansible_facts.os_family != 'Darwin'
+    - volatile_journal | default(true)

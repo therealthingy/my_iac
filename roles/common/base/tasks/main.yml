@@ -16,6 +16,10 @@
             clean: true
             autoremove: true
             allow_downgrade: true
+          register: apt_result
+          failed_when:
+            - apt_result is failed
+            - not ('servers_proxmox' in group_names and 'Unauthorized' in apt_result.msg)
           become: true
           when: ansible_facts.os_family != 'Darwin'
 

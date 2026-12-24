@@ -198,8 +198,6 @@
       - Goegebra  (?)
       - Yattee  (1595136629)
       - ~~Organic Maps  (1567437057)~~
-      - ~~Later  (1507396839)~~
-
 
 ### *server*
 - **SECURITY**:
@@ -217,10 +215,9 @@
   - https://github.com/pi-hole/docker-pi-hole#environment-variables
 
 
-
 ## "Usage"
 ### PRE Ansible Setup Steps
-#### ANSIBLE HOST
+#### (0.) ANSIBLE HOST
 - Install:
   ```shell
   pipx install ansible
@@ -229,262 +226,282 @@
 
 - OPTIONAL: Add own systems to be managed in dedicated local inventory: `cp inventory.yml ~/.ansible-inventory.yml`
 
-#### GNU/Linux clients
-- (0.) Distro specific "preps":
-  - Debian:
-    - **`su -` &rarr; `apt install sudo`  &rarr;  `usermod -aG sudo <username>`  &rarr;  `reboot`**
+#### (1.) Distro specific "preps"
+##### Debian
+- **`su -` &rarr; `apt install sudo`  &rarr;  `usermod -aG sudo <username>`  &rarr;  `reboot`**
 
-    - SETUP w/ LUKS encrypted root partition w/ TPM auto unlock:
-      - NOTE -- "boot chain/-path":
-        ```
-        UEFI firmware
-           ↓
-        `shim-signed`
-           ↓
-        ~~systemd-boot~~
-           ↓
-        UKI (Unified Kernel Image)
-           ├ kernel
-           ├ initramfs (dracut)
-           └ cmdline
-           ↓
-        `systemd-cryptsetup`
-           ↓
-        TPM2 unlock of the LUKS root
-        ```
+###### SETUP w/ LUKS encrypted root partition w/ TPM auto unlock
+- NOTE -- "boot chain/-path":
+  ```
+  UEFI firmware
+     ↓
+  `shim-signed`
+     ↓
+  ~~systemd-boot~~
+     ↓
+  UKI (Unified Kernel Image)
+     ├ kernel
+     ├ initramfs (dracut)
+     └ cmdline
+     ↓
+  `systemd-cryptsetup`
+     ↓
+  TPM2 unlock of the LUKS root
+  ```
 
-        - (1.) [`shim-signed`](https://packages.debian.org/sid/shim-signed) = First stage bootloader
-          - Signed by M$'s CA, hence trusted by firmware
-          - Checks the "user-managed MOK list" stored in UEFI variables
-          - Chainloads UKI
+  - (1.) [`shim-signed`](https://packages.debian.org/sid/shim-signed) = First stage bootloader
+    - Signed by M$'s CA, hence trusted by firmware
+    - Checks the "user-managed MOK list" stored in UEFI variables
+    - Chainloads UKI
 
-        - (2.) UKI:
-          - Generated using *dracut* + *systemd-ukify*
-          - Single UEFI-PE-efi file containing:
-            - UEFI-boot-stub `systemd-stub` (serving as bootloader + performs boot measurements 4 TPM), a &mldr;
-            - Linux kernel image, an &mldr;
-            - initrd,
-            - &mldr;
+  - (2.) UKI:
+    - Generated using *dracut* + *systemd-ukify*
+    - Single UEFI-PE-efi file containing:
+      - UEFI-boot-stub `systemd-stub` (serving as bootloader + performs boot measurements 4 TPM), a &mldr;
+      - Linux kernel image, an &mldr;
+      - initrd,
+      - &mldr;
 
-        - NOTE: [`systemd-boot`](https://packages.debian.org/sid/systemd-boot) (`systemd-bootx64.efi`) provides …
-          - automatic discovery of multiple kernel versions (in `EFI/Linux/`),
-          - a menu 2 pick older kernels (e.g., if an update fails), and
-          - fallback support (using boot-counting)
+  - NOTE: [`systemd-boot`](https://packages.debian.org/sid/systemd-boot) (`systemd-bootx64.efi`) provides …
+    - automatic discovery of multiple kernel versions (in `EFI/Linux/`),
+    - a menu 2 pick older kernels (e.g., if an update fails), and
+    - fallback support (using boot-counting)
 
-      - NOTE: LUKS disk auto-unlock using TPM:
-        | PCR  |                                |                                                 |
-        | ---- | ------------------------------ | ----------------------------------------------- |
-        | 0    | ( firmware code )              |                                                 |
-        | 1    | ( firmware configuration )     |                                                 |
-        | 2    | ( option ROMs )                |                                                 |
-        | 7    | Secure Boot state & certs      | Secure Boot state, trusted signing keys (Platform Key (*PK*), Key Exchange Key (*KEK*), + signature *db*), revocation list (dbx) + *db* key used 2 verify booted binary (code execution enforcement -- stops unsigned code (which just could replay the *PCR 11* values)) from running (as later stages measure themselves) |
-        | 11   | UKI sections & boot phases     | UKI's kernel, initrd, & CLI (measured by `systemd-stub`), boot phase transitions (e.g., `enter-initrd`; s.t. the key is no longer unsealable after boot; measured by `systemd-pcrphase-initrd.service`) |
-        | 14   | Shim MOK certificates & hashes | Required when using `shim`                      |
+- NOTE: LUKS disk auto-unlock using TPM:
+  | PCR  |                                |                                                 |
+  | ---- | ------------------------------ | ----------------------------------------------- |
+  | 0    | ( firmware code )              |                                                 |
+  | 1    | ( firmware configuration )     |                                                 |
+  | 2    | ( option ROMs )                |                                                 |
+  | 7    | Secure Boot state & certs      | Secure Boot state, trusted signing keys (Platform Key (*PK*), Key Exchange Key (*KEK*), + signature *db*), revocation list (dbx) + *db* key used 2 verify booted binary (code execution enforcement -- stops unsigned code (which just could replay the *PCR 11* values)) from running (as later stages measure themselves) |
+  | 11   | UKI sections & boot phases     | UKI's kernel, initrd, & CLI (measured by `systemd-stub`), boot phase transitions (e.g., `enter-initrd`; s.t. the key is no longer unsealable after boot; measured by `systemd-pcrphase-initrd.service`) |
+  | 14   | Shim MOK certificates & hashes | Required when using `shim`                      |
 
-    - [Debian install](https://mutschler.dev/linux/debian-btrfs-trixie/):
-      - Use netinst-aller &rarr; `Advanced options …` &rarr; `Expert install`:
-        - `Partition disks`:
-          - `Guided - use entire disk and set up encrypted LVM` &rarr; `All files in one partition`
-          - Root partition:
-            - `Use as`: `btrfs journaling file system`
-            - `Mount options`: `relatime`, `compress`, `ssd`, & `discard`
-        - `Select and install software`: `SSH server` & `standard system utilities`
-        - `Install the systemd-boot boot loader`
+- [Debian install](https://mutschler.dev/linux/debian-btrfs-trixie/):
+  - Use netinst-aller &rarr; `Advanced options …` &rarr; `Expert install`:
+  - `Partition disks`:
+    - `Guided - use entire disk and set up encrypted LVM` &rarr; `All files in one partition`
+    - Root partition:
+      - `Use as`: `btrfs journaling file system`
+      - `Mount options`: `relatime`, `compress`, `ssd`, & `discard`
+  - `Select and install software`: `SSH server` & `standard system utilities`
+  - `Install the systemd-boot boot loader`
 
-      - [Post install](https://github.com/jmue/debian-fde#3-post-install-pre-flight-checks):
-        - sudoers config: See ABOVE
+- [Post install](https://github.com/jmue/debian-fde#3-post-install-pre-flight-checks):
+  - sudoers config: See ABOVE
 
-        - Create BTRFS sub-volumes:
-          - ```bash
-            su -
+  - Create BTRFS sub-volumes:
+    - ```bash
+      su -
 
-            # VERIFY:
-            # btrfs subvolume list /
+      # VERIFY:
+      # btrfs subvolume list /
 
-            # Mount top-level BTRFS volume:
-            mount -o subvolid=5 /dev/mapper/gg--deb--vm--vg-root /mnt
+      # Mount top-level BTRFS volume:
+      mount -o subvolid=5 /dev/mapper/gg--deb--vm--vg-root /mnt
 
-            # Create the `@` subvolume:
-            btrfs subvolume snapshot /mnt/@rootfs /mnt/@
+      # Create the `@` subvolume:
+      btrfs subvolume snapshot /mnt/@rootfs /mnt/@
 
-            # Create the `@home` subvolume:
-            btrfs subvolume create /mnt/@home
+      # Create the `@home` subvolume:
+      btrfs subvolume create /mnt/@home
 
-            # Move home dir:
-            mv /mnt/@/home/* /mnt/@home/
-            ```
-          - Update `/mnt/@/etc/fstab`:
-            ```
-            # Update the line:                                                                       v (instead of `@rootfs`)
-            /dev/mapper/gg--deb--vm--vg-root /               btrfs   relatime,compress,ssd,discard,subvol=@ 0       0
-            # Add the line:                                                                           vvvv
-            /dev/mapper/gg--deb--vm--vg-root /home           btrfs   relatime,compress,ssd,discard,subvol=@home 0       0
-            ```
-        - Generate new initramfs (using dracut) + update bootloader:
-          - ```bash
-            # Unmount `/mnt`
-            umount /mnt
-            ```
-          - ```bash
-            # Remount `@`:
-            mount -o subvol=@ /dev/mapper/gg--deb--vm--vg-root /mnt
+      # Move home dir:
+      mv /mnt/@/home/* /mnt/@home/
+      ```
+    - Update `/mnt/@/etc/fstab`:
+      ```
+      # Update the line:                                                                       v (instead of `@rootfs`)
+      /dev/mapper/gg--deb--vm--vg-root /               btrfs   relatime,compress,ssd,discard,subvol=@ 0       0
+      # Add the line:                                                                           vvvv
+      /dev/mapper/gg--deb--vm--vg-root /home           btrfs   relatime,compress,ssd,discard,subvol=@home 0       0
+      ```
+  - Generate new initramfs (using dracut) + update bootloader:
+    - ```bash
+      # Unmount `/mnt`
+      umount /mnt
+      ```
+    - ```bash
+      # Remount `@`:
+      mount -o subvol=@ /dev/mapper/gg--deb--vm--vg-root /mnt
 
-            # Prepare *chroot env*:
-            for i in /dev /dev/pts /proc /sys /run; do mount -B $i /mnt$i; done
-            chroot /mnt
+      # Prepare *chroot env*:
+      for i in /dev /dev/pts /proc /sys /run; do mount -B $i /mnt$i; done
+      chroot /mnt
 
-            # Mount all fs:
-            mount -av
-            ```
+      # Mount all fs:
+      mount -av
+      ```
 
-          - Update `/etc/kernel/cmdline` 2 reference updated  `subvol=@`  (instead of `@rootfs`)
+    - Update `/etc/kernel/cmdline` 2 reference updated  `subvol=@`  (instead of `@rootfs`)
 
-          - ```bash
-            apt install --no-install-recommends -y dracut
-            apt purge -y initramfs-tools
+    - ```bash
+      apt install --no-install-recommends -y dracut
+      apt purge -y initramfs-tools
 
-            # Generate new initramfs (using `dracut`):
-            dpkg-reconfigure linux-image-~~$(uname -r)~~
+      # Generate new initramfs (using `dracut`):
+      dpkg-reconfigure linux-image-~~$(uname -r)~~
 
-            # NOTE: VERIFY:
-            #   lsinitrd -m
-            #   bootctl {status,list}
+      # NOTE: VERIFY:
+      #   lsinitrd -m
+      #   bootctl {status,list}
 
-            # Enable TRIM:
-            systemctl enable fstrim.timer
+      # Enable TRIM:
+      systemctl enable fstrim.timer
 
-            exit
-            ```
+      exit
+      ```
 
-        - `reboot`
+  - `reboot`
 
-        - ```bash
-          # Delete old `@rootfs` subvolume:
-          sudo mount -o subvolid=5 /dev/mapper/gg--deb--vm--vg-root /mnt
-          sudo btrfs subvolume delete /mnt/@rootfs
-          ```
-
-        - Lock system down:
-          - Firmware:
-            - CAPTAIN OBVIOUS: Enable Secure Boot
-            - Set a strong UEFI admin password
-            - Enable IOMMU- / Thunderbolt DMA protection
-            - Boot order:
-              - Disable USB- & network external boot options
-              - Set `Debian` (File: `EFI/debian/shimaa64.efi`) as first boot entry
-          - Update dbx: `fwupdmgr refresh && fwupdmgr update` (`apt install -y fwupd`)
-          - Verify Secure Boot  (+ list supported "security-related HW features"):
-            ```bash
-            sudo mokutil --sb-state
-            # sudo fwupdtool security
-            ```
-
-        - UKI:
-          - ```bash
-            sudo apt install -y systemd-ukify  tpm2-tools
-
-            # Auto-generate UKI whenever the kernel updates:
-            sudo tee /etc/kernel/install.conf << EOF
-            layout=uki
-            initrd_generator=dracut
-            uki_generator=ukify
-            EOF
-
-            # UKI config:
-            sudo tee /etc/kernel/uki.conf << EOF
-            [UKI]
-            Cmdline=@/etc/kernel/cmdline
-            SecureBootPrivateKey=/etc/efi-keys/secure-boot-key.pem
-            SecureBootCertificate=/etc/efi-keys/secure-boot-certificate.pem
-
-            [PCRSignature:initrd]
-            Phases=enter-initrd
-            PCRPrivateKey=/etc/systemd/tpm2-pcr-private-key-initrd.pem
-            PCRPublicKey=/etc/systemd/tpm2-pcr-public-key-initrd.pem
-
-            [PCRSignature:system]
-            Phases=enter-initrd:leave-initrd enter-initrd:leave-initrd:sysinit enter-initrd:leave-initrd:sysinit:ready
-            PCRPrivateKey=/etc/systemd/tpm2-pcr-private-key-system.pem
-            PCRPublicKey=/etc/systemd/tpm2-pcr-public-key-system.pem
-            EOF
-            ```
-          - ```bash
-            # Secure Boot (shim *MOK* (*machine owner key*)):
-            #   - Generate the "Secure Boot keys":
-            sudo mkdir -p /etc/efi-keys
-            sudo ukify genkey --config=/etc/kernel/uki.conf
-
-            #   - Enroll them in MOK:
-            #     - Convert the certificate 2 DER format 4 *MOK enrollment*:
-            sudo openssl x509 \
-              -in /etc/efi-keys/secure-boot-certificate.pem \
-              -outform der \
-              -out /tmp/secure-boot-certificate.der
-
-            #     - Import it:
-            sudo mokutil --import /tmp/secure-boot-certificate.der
-
-            # Delete old Type #1 (.conf) entries:
-            sudo bash -c 'rm /boot/efi/loader/entries/*.conf'
-
-            # Generate the UKI Image:
-            sudo dpkg-reconfigure linux-image-$(uname -r)
-            ```
-          - `sudo reboot`
-          - MOK manager &rarr; `Enroll MOK`
-          - NOTE -- "DEBUGGING":
-            - Inspect UKI: `sudo ukify inspect /boot/efi/EFI/Linux/*.efi`
-            - Reboot (after firmware has been locked down):
-              - `efibootmgr {-v,--bootnext xxxx}`
-              - `systemctl reboot --boot-loader-entry=help`
-
-        - TPM2 binding 4 disk unlock:
-          - ```bash
-            sudo systemd-cryptenroll \
-              --tpm2-device=auto \
-              --wipe-slot=tpm2 \
-              --tpm2-pcrs=7+14 \
-              --tpm2-public-key=/etc/systemd/tpm2-pcr-public-key-initrd.pem \
-              --tpm2-public-key-pcrs=11 \
-              /dev/nvme0n1p3
-            ```
-          - NOTE -- "DEBUGGING":
-            - LUKS:
-              - List slots: `sudo cryptsetup luksDump /dev/nvme0n1p3`
-              - Wipe slot (e.g., TPM enrollment): `sudo systemd-cryptenroll /dev/nvme0n1p3 [--wipe-slot 3]`
-            - TPM:
-              - Show PCR values:
-                - `sudo systemd-analyze pcrs`
-                - ( `sudo tpm2_pcrread sha256:0,1,2,7,11` (via `tpm2-tools`) )
-              - ( TPM availability: `sudo ls -l /dev/tpmrm0` )
-
-
-
-
-
-  - PROXMOX manual installation: ………………………………………………………………………………………………………
-
-
-
-
-
-
-
-  - Ubuntu (non Server): **`sudo apt install -y ssh`**
-
-- (1.) SSH login 4 Ansible:
-  - (1.1.) Generate new ssh key using custom script `ssh-key_generate` (which adds entry automatically to `.ssh/config`)
-  - (1.2.) Add `HostNamne <hostname>`
-  - (1.3.) Copy new key to new system: **`ssh-copy-id -i ~/.ssh/<identity-file>.pub <user>@<ip>`**
-  - (1.4.) IF SSH PORT SHALL BE CHANGED: Add AFTER initial ansible run: `Port 2233`
-
-  - ( UBUNTU SERVER -- **extend lvm** (if formatted incorrect): )
-    ```bash
-    sudo  lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
-    sudo resize2fs /dev/mapper/ubuntu–vg-ubuntu–lv
+  - ```bash
+    # Delete old `@rootfs` subvolume:
+    sudo mount -o subvolid=5 /dev/mapper/gg--deb--vm--vg-root /mnt
+    sudo btrfs subvolume delete /mnt/@rootfs
     ```
 
-#### WINDOWS clients
+  - Lock system down:
+    - Firmware:
+      - CAPTAIN OBVIOUS: Enable Secure Boot
+      - Set a strong UEFI admin password
+      - Enable IOMMU- / Thunderbolt DMA protection
+      - Boot order:
+        - Disable USB- & network external boot options
+        - Set `Debian` (File: `EFI/debian/shimaa64.efi`) as first boot entry
+    - Update dbx: `fwupdmgr refresh && fwupdmgr update` (`apt install -y fwupd`)
+    - Verify Secure Boot  (+ list supported "security-related HW features"):
+      ```bash
+      sudo mokutil --sb-state
+      # sudo fwupdtool security
+      ```
+
+  - UKI:
+    - ```bash
+      sudo apt install -y systemd-ukify  tpm2-tools
+
+      # Auto-generate UKI whenever the kernel updates:
+      sudo tee /etc/kernel/install.conf << EOF
+      layout=uki
+      initrd_generator=dracut
+      uki_generator=ukify
+      EOF
+
+      # Force `dpkg-reconfigure linux-image-xxx` and `apt install` 2 behave similar (otherwise the latter may break the LUKS passphrase prompt)
+      sudo tee /etc/dracut.conf.d/hostonly.conf << EOF
+      hostonly="yes"
+      EOF
+
+      # UKI config:
+      sudo tee /etc/kernel/uki.conf << EOF
+      [UKI]
+      Cmdline=@/etc/kernel/cmdline
+      SecureBootPrivateKey=/etc/efi-keys/secure-boot-key.pem
+      SecureBootCertificate=/etc/efi-keys/secure-boot-certificate.pem
+      [PCRSignature:initrd]
+      Phases=enter-initrd
+      PCRPrivateKey=/etc/systemd/tpm2-pcr-private-key-initrd.pem
+      PCRPublicKey=/etc/systemd/tpm2-pcr-public-key-initrd.pem
+      [PCRSignature:system]
+      Phases=enter-initrd:leave-initrd enter-initrd:leave-initrd:sysinit enter-initrd:leave-initrd:sysinit:ready
+      PCRPrivateKey=/etc/systemd/tpm2-pcr-private-key-system.pem
+      PCRPublicKey=/etc/systemd/tpm2-pcr-public-key-system.pem
+      EOF
+      ```
+    - ```bash
+      # Secure Boot (shim *MOK* (*machine owner key*)):
+      #   - Generate the "Secure Boot keys":
+      sudo mkdir -p /etc/efi-keys
+      sudo ukify genkey --config=/etc/kernel/uki.conf
+
+      #   - Enroll them in MOK:
+      #     - Convert the certificate 2 DER format 4 *MOK enrollment*:
+      sudo openssl x509 \
+        -in /etc/efi-keys/secure-boot-certificate.pem \
+        -outform der \
+        -out /tmp/secure-boot-certificate.der
+
+      #     - Import it:
+      sudo mokutil --import /tmp/secure-boot-certificate.der
+
+      # Delete old Type #1 (.conf) entries:
+      sudo bash -c 'rm /boot/efi/loader/entries/*.conf'
+
+      # Generate the UKI Image:
+      sudo dpkg-reconfigure linux-image-$(uname -r)
+      ```
+    - `sudo reboot`
+    - MOK manager &rarr; `Enroll MOK`
+    - NOTE -- "DEBUGGING":
+      - Inspect UKI: `sudo ukify inspect /boot/efi/EFI/Linux/*.efi`
+      - Reboot (after firmware has been locked down):
+        - `efibootmgr {-v,--bootnext xxxx}`
+        - `systemctl reboot --boot-loader-entry=help`
+
+  - TPM2 binding 4 disk unlock:
+    - ```bash
+      sudo systemd-cryptenroll \
+        --tpm2-device=auto \
+        --wipe-slot=tpm2 \
+        --tpm2-pcrs=7+14 \
+        --tpm2-public-key=/etc/systemd/tpm2-pcr-public-key-initrd.pem \
+        --tpm2-public-key-pcrs=11 \
+        /dev/nvme0n1p3
+      ```
+    - NOTE -- "DEBUGGING":
+      - LUKS:
+        - List slots: `sudo cryptsetup luksDump /dev/nvme0n1p3`
+        - Wipe slot (e.g., TPM enrollment): `sudo systemd-cryptenroll /dev/nvme0n1p3 [--wipe-slot 3]`
+      - TPM:
+        - Show PCR values:
+          - `sudo systemd-analyze pcrs`
+          - ( `sudo tpm2_pcrread sha256:0,1,2,7,11` (via `tpm2-tools`) )
+        - ( TPM availability: `sudo ls -l /dev/tpmrm0` )
+
+##### Debian based
+- WORKAROUND 4  AFTER UPGRADING: `netplan apply` failing (Network-Manager not available)  /  no netplan yml file:
+  ```
+  # /etc/systemd/network/00-if.network:
+  [Match]
+  Name=enp2s0
+
+  [Network]
+  DHCP=yes
+
+  # sudo systemctl restart systemd-networkd
+  ```
+
+- `apt` error "Error: Release file for https://packages.mozilla.org/apt/dists/mozilla/InRelease is not valid yet (invalid for another 37min 49s). Updates for this repository will not be applied."
+ - Caused by …
+   - Out-of-sync clock -> check via `timedatectl`
+     - Can be caused by …
+       - Host Sleep or VM Suspension
+       - Host CPU Contention
+       - Disabled or Conflicting Sync Services (systemd-timesyncd v.s., VMware Tools)
+   - which is behind the `InRelease` file's timestamp, causing it to be "from the future"
+ - SOLUTION: Reboot or update w/ `sudo apt -o Acquire::Check-Date=false update`
+
+##### Ubuntu
+-  (non Server): **`sudo apt install -y ssh`**
+
+- ( UBUNTU SERVER -- **extend lvm** (if formatted incorrect): )
+  ```bash
+  sudo  lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
+  sudo resize2fs /dev/mapper/ubuntu–vg-ubuntu–lv
+  ```
+
+- WORKAROUND 4  Ubuntu 25.10+ **sudo-rs** ansible "[ERROR]: Task failed: Timeout (32s) waiting for privilege escalation prompt:" problem:
+  ```
+  export ANSIBLE_BECOME_EXE=sudo.ws
+  ```
+  or add in the inventory file:
+  ```
+  ansible_become_exe: sudo.ws  # Ubuntu 26.04 sudo-rs "Timeout (32s) waiting for privilege escalation prompt" workaround
+  ```
+
+##### Darwin
+- ( WORKAROUND 4 Darwin Ansible host python homebrew: "package xyz has invalid interpreter /usr/bin/python3.XX\r\n": ~~`pip freeze | xargs pip uninstall -y`~~`pipx uninstall-all` )
+
+##### WINDOWS
 - WORKAROUND 4 OOBE **Windows M$ Account**:
   ```
   Shift+F10
@@ -497,6 +514,13 @@
     - `New-NetFirewallRule -Name sshd -DisplayName 'OpenSSH Server (sshd)' -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22`
     - `ssh-copy-id -i ~/.ssh/<identity-file>.pub <user>@<ip>`
   - https://docs.ansible.com/projects/ansible-core/2.17/os_guide/windows_setup.html#windows-ssh-setup
+
+#### (2.) ANSIBLE HOST
+- SSH login 4 Ansible:
+  - Generate new ssh key using custom script `ssh-key_generate` (which adds entry automatically to `.ssh/config`)
+  - Add `HostNamne <hostname>`
+  - Copy new key to new system: **`ssh-copy-id -i ~/.ssh/<identity-file>.pub <user>@<ip>`**
+  - IF SSH PORT SHALL BE CHANGED: Add AFTER initial ansible run: `Port 2233`
 
 
 ### RUN Playbook
@@ -514,43 +538,8 @@
     - `-e "<key>=<value>"`: Overwrite vars
     - `--list-hosts`: Only list matching hosts
 
-  - WORKAROUND 4 &mldr;
-    - Ubuntu 25.10+ **sudo-rs** ansible "[ERROR]: Task failed: Timeout (32s) waiting for privilege escalation prompt:" problem:
-      ```
-      export ANSIBLE_BECOME_EXE=sudo.ws
-      ```
-      or add in the inventory file:
-      ```
-      ansible_become_exe: sudo.ws  # Ubuntu 26.04 sudo-rs "Timeout (32s) waiting for privilege escalation prompt" workaround
-      ```
-    - ( Darwin Ansible host python homebrew: "package xyz has invalid interpreter /usr/bin/python3.XX\r\n": ~~`pip freeze | xargs pip uninstall -y`~~`pipx uninstall-all` )
-    - AFTER UPGRADING: `netplan apply` failing (Network-Manager not available)  /  no netplan yml file:
-      ```
-      # /etc/systemd/network/00-if.network:
-      [Match]
-      Name=enp2s0
-
-      [Network]
-      DHCP=yes
-
-      # sudo systemctl restart systemd-networkd
-      ```
-
-  - `apt` error "Error: Release file for https://packages.mozilla.org/apt/dists/mozilla/InRelease is not valid yet (invalid for another 37min 49s). Updates for this repository will not be applied."
-     - Caused by …
-       - Out-of-sync clock -> check via `timedatectl`
-         - Can be caused by …
-           - Host Sleep or VM Suspension
-           - Host CPU Contention
-           - Disabled or Conflicting Sync Services (systemd-timesyncd v.s., VMware Tools)
-       - which is behind the `InRelease` file's timestamp, causing it to be "from the future"
-     - SOLUTION: Reboot or update w/ `sudo apt -o Acquire::Check-Date=false update`
-
 
 #### POST Ansible Run (i.e., not automated steps)
-##### *clients*
-- Enable installed Gnome extensions (via 'Extensions app')  (!!  TODO: AUTOMATE  !!)
-
 ##### *Dev clients*
 - Apps setup
   - *VSCod~~e~~ium*:

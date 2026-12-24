@@ -2,14 +2,14 @@
 # TAKEN FROM: https://github.com/gantsign/ansible-role-keyboard/blob/master/tasks/main.yml
 - name: Keyboard conf
   block:
-    - name: Install deps
+    - name: "[Debian/Ubuntu] Install deps"
       ansible.builtin.apt:
         name:
           - keyboard-configuration
           - console-setup
         state: present
 
-    - name: Write keyboard config
+    - name: "[Debian/Ubuntu] Write keyboard config"
       ansible.builtin.template:
         src: linux/keyboard-config.j2
         dest: /etc/default/keyboard
