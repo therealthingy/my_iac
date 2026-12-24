@@ -290,6 +290,9 @@ all:
                 users_rw: "gg"
                 rescan_sec: 900
 
+    servers_proxmox:
+      hosts:
+
     # --  "HW specific"  --
     hw_specific:
       hosts:

@@ -32,7 +32,7 @@
       tags:
         - client_workstation
 
-- hosts: servers, servers_devel, servers_home
+- hosts: servers, servers_devel, servers_home, servers_proxmox
   vars:
     sshd:
       enabled: true
@@ -62,6 +62,12 @@
         - containers
   tags:
     - home_server
+
+- hosts: servers_proxmox
+  roles:
+    - role: tools/proxmox
+  tags:
+    - proxmox_server
 
 # --  "HW specific"  --
 - hosts: hw_specific

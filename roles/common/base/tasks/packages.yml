@@ -26,10 +26,25 @@
       ansible.builtin.apt:
         name:
           - sudo
-          - needrestart # NOTE: 2 check whether reboot is pending: `sudo needrestart -r i`   (required 4 login motd)
           #
           - openssh-client # Provides `ssh`, `scp`, `ssh-keygen`, `ssh-copy-id`, `ssh-agent` & `ssh-add`
         state: present
+      become: true
+      when: ansible_facts.os_family != 'Darwin'
+
+    - name: needrestart
+      block:
+        - name: "[Debian/Ubuntu]"
+          ansible.builtin.apt:
+            name:
+              - needrestart # NOTE: 2 check whether reboot is pending: `sudo needrestart -r i`   (required 4 login motd)
+            state: present
+
+        - name: Deploy config
+          ansible.builtin.template:
+            src: linux/pve.conf.j2
+            dest: /etc/needrestart/conf.d/pve.conf
+          when: "'servers_proxmox' in group_names"
       become: true
       when: ansible_facts.os_family != 'Darwin'
 

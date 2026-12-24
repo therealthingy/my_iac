@@ -18,4 +18,7 @@
         msmtp_default_account: notifications
         msmtp_domain: "{{ domainname }}"
   become: true
-  when: notifications_mail is defined
+  when:
+    - notifications_mail is defined
+    # NOTE: `msmtp-mta` (installed by this role) conflicts w/ `postfix` (installed by Proxmox)
+    - "'servers_proxmox' not in group_names"

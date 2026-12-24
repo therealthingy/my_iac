@@ -15,8 +15,14 @@
       register: apt_repo_added
 
     - name: Update apt cache
+      # NOTE: Can't be handler, as the task above may be imported from any other task
       ansible.builtin.apt:
         update_cache: true
       when: apt_repo_added is changed
+
+    - name: Upgrade
+      ansible.builtin.apt:
+        upgrade: true
+      when: apt_upgrade | default(false)
   become: true
   when: ansible_facts.os_family != 'Darwin'

@@ -1,0 +1,11 @@
+{{ ansible_managed | comment }}
+# Force "list-only mode" by default  => Never restart (services) automatically
+$nrconf{restart} = 'l';
+
+# IN CASE we ever run in "interactive mode" `-r i`: Ignore following Proxmox daemons
+$nrconf{override_rc} = {
+    qr(^pve) => 0,
+    qr(^lxc) => 0,
+    qr(^corosync) => 0,     # Cluster communication
+    qr(^watchdog-mux) => 0, # Prevent sudden HW watchdog reboots
+};

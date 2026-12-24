@@ -1,0 +1,11 @@
+---
+- ansible.builtin.import_tasks: debian_install.yml
+#
+# TODO: Post setup: Run [PVE Post Install community script](https://community-scripts.org/docs/tools/pve/post-pve-install): `bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/post-pve-install.sh)"`
+#   - Repos: Deactivate enterprise repos;  add No-Subscription repo
+#   - Notifications
+#   - ( Trusted TLS cert (Datacenter -> ACME: DNS challenge (Challenge Plugins)); create cert 4 each node )
+#   - Disable HA
+#   - DL Windows virtio drivers ?!
+#
+# TODO: terraform

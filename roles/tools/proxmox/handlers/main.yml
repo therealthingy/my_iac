@@ -1,0 +1,9 @@
+---
+- name: Reboot proxmox host
+  ansible.builtin.reboot:
+    msg: Updated kernel
+    pre_reboot_delay: 10
+    post_reboot_delay: 30
+    reboot_timeout: 600
+    test_command: uptime
+  become: true
