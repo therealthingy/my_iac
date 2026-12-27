@@ -19,9 +19,10 @@
     mode: 0755
   become: false
 
+# TODO: Hijacks pipx's bin folder => is this OK ??!
 - name: Create local scripts dir
   ansible.builtin.file:
-    path: "/{{ os_homedir }}/{{ user.name }}/.local/bin/" # TODO: Hijacks pipx's bin folder => is this ok ??!
+    path: "/{{ os_homedir }}/{{ user.name }}/.local/bin/"
     state: directory
     #owner: '{{ user.name }}'
     #group: '{{ user.group_name }}'
@@ -109,7 +110,7 @@
     name: "{{ user.name }}"
     shell: /bin/zsh
   become: true
-
+#
 # GNU/Linux: `/etc/environment`, `/etc/profile.d`
 # ( NOTE: Darwin: `/etc/paths`, `/etc/paths.d/` )
 # TODO: Add the following paths on Debian (which are "present" on Ubuntu)
