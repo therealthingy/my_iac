@@ -1,5 +1,8 @@
-# Ansible Playbook 4 setting up my machines
+# Packer templates + ~~OpenTofu~~Terraform provisioning
+TODO
 
+
+# Configuration via Ansible
 ## TODOs
 ### Windows
 - CONFIG  FF settings:

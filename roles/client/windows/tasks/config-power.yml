@@ -12,25 +12,18 @@
 - name: Configure hibernation
   ansible.windows.win_powershell:
     script: |
-      powercfg -h {{ "on" if power_hibernation_enabled else "off"  }}
-  when: power_hibernation_enabled is defined
+      powercfg -h {{ "on" if power_hibernation_enabled | default(true) else "off"  }}
 
 - name: Configure display timeout
   ansible.windows.win_powershell:
     script: |
-      powercfg -change -monitor-timeout-ac {{ power_ac_monitor_timeout_min }}
-      powercfg -change -monitor-timeout-dc {{ power_dc_monitor_timeout_min }}
-  when:
-    - power_ac_monitor_timeout_min is defined
-    - power_dc_monitor_timeout_min is defined
+      powercfg -change -monitor-timeout-ac {{ power_ac_monitor_timeout_min | default(15) }}
+      powercfg -change -monitor-timeout-dc {{ power_dc_monitor_timeout_min | default(5) }}
 
 - name: Configure sleep timeout
   ansible.windows.win_powershell:
     script: |
-      powercfg -change standby-timeout-ac {{ power_ac_sleep_timeout_min }}
-      powercfg -change standby-timeout-dc {{ power_dc_sleep_timeout_min }}
-  when:
-    - power_ac_sleep_timeout_min is defined
-    - power_dc_sleep_timeout_min is defined
+      powercfg -change standby-timeout-ac {{ power_ac_sleep_timeout_min | default(60) }}
+      powercfg -change standby-timeout-dc {{ power_dc_sleep_timeout_min | default(15) }}
 
 # TODO: Disk timeout (`powercfg /change disk-timeout-ac 0` & `powercfg /change disk-timeout-dc 0`)

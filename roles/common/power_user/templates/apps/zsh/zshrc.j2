@@ -558,27 +558,71 @@ fi
 # -  ffmpeg  -
 if command -v ffmpeg > /dev/null; then
     video-trim_keep() {
-        local cut_ranges=${1:?"Cuts may be specified as follows: start-end[,start2-end2,…], where each h[h][:mm:ss.MMM]."}
-        cut_ranges=("${(@s/,/)cut_ranges}")
-        local ffmpeg_cuts
-        for cut_range in $cut_ranges; do
-            local cut_range=("${(@s/-/)cut_range}")
-{%   raw %}
-            if (( 2 != ${#cut_range[@]} )); then
-{%   endraw %}
-                echo "Invalid cut_range"
-                return 1
-            fi
-            local cut_start=$(gdate -d "1970-01-01 ${cut_range[@]:0:1}Z" +%s.%N)
-            local cut_end=$(gdate -d "1970-01-01 ${cut_range[@]:1:1}Z" +%s.%N)
-            ffmpeg_cuts+="between(t,${cut_start},${cut_end})"
-            ffmpeg_cuts+='+'
+        # CLI parsing + validation
+        if [[ $# -lt 2 ]]; then
+            echo "Usage: $0 input_file start1-end1[,start2-end2,…] [output_file]"
+            return 1
+        fi
+
+        local input="$1:A"
+        local ranges="$2"
+        local output="${3:-${input:r}_trimmed.${input:e}}"
+
+        # Parse passed timestamp pairs
+        to_sec() {
+            # Split string containing "HH:MM:ss.ttt" into its components
+            local IFS=:
+            local t=(${=1})
+            # Add up the secs
+            local sec=0.0
+            for part in $t; do
+                sec=$((sec * 60 + part))
+            done
+            # Output the result
+            printf "%.6f\n" $sec  # Prevent zsh using scientific notation
+        }
+
+        local filter_graph=""
+        segment_pads=""
+        segment_idx=0
+        for pair in ${(s:,:)ranges}; do          # Split pairs (start, end)
+            local s=$(to_sec "${pair%-*}")
+            local e=$(to_sec "${pair#*-}")
+            filter_graph+="[0:v]trim=start=${s}:end=${e},setpts=PTS-STARTPTS[v${segment_idx}];"
+            filter_graph+="[0:a]atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS[a${segment_idx}];"
+            segment_pads+="[v${segment_idx}][a${segment_idx}]"
+            ((segment_idx++))   # (double parentheses (( … )) -> arithmetic eval context)
         done
-        ffmpeg_cuts="${ffmpeg_cuts::-1}"
 
-        local file=${2:?"Filename may be specified."}
+        filter_graph+="${segment_pads}concat=n=${segment_idx}:v=1:a=1[outv][outa]"
 
-        ffmpeg -i "${file}" -vf "select='${ffmpeg_cuts}',setpts=N/FRAME_RATE/TB" -af "aselect='${ffmpeg_cuts}',asetpts=N/SR/TB" "trimmed_${file}"
+        # Detect input video codec
+        local v_codec=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "$input")
+
+        local encoder="h264_videotoolbox"
+        local tag_args=()
+        # Switch VideoToolbox encoder accordingly
+        if [[ "$v_codec" == "hevc" || "$v_codec" == "h265" ]]; then
+            encoder="hevc_videotoolbox"
+            tag_args=(-tag:v hvc1)  # Ensures Apple/QuickTime compatibility 4 HEVC
+        fi
+
+        # Detect input video- & audio bitrates
+        local v_bitrate=$(ffprobe -v error -select_streams v:0 -show_entries stream=bit_rate -of default=noprint_wrappers=1:nokey=1 "$input")
+        local a_bitrate=$(ffprobe -v error -select_streams a:0 -show_entries stream=bit_rate -of default=noprint_wrappers=1:nokey=1 "$input")
+        [[ "$v_bitrate" =~ ^[0-9]+$ ]] || v_bitrate="5000000"
+        [[ "$a_bitrate" =~ ^[0-9]+$ ]] || a_bitrate="192000"
+
+        echo "Encoding w/ $encoder @ $((v_bitrate / 1000)) kbps…"
+        # NOTE: Just "copying" may cause keyframe snapping, hence we must re-encode
+        ffmpeg -hide_banner -loglevel error -stats -i "$input" \
+            -filter_complex "$filter_graph" \
+            -map "[outv]" -map "[outa]" \
+            -c:v "$encoder" "${tag_args[@]}" -b:v "$v_bitrate" -maxrate "$((v_bitrate * 2))" -bufsize "$((v_bitrate * 2))" -pix_fmt yuv420p \
+            -c:a aac -b:a "$a_bitrate" \
+            "$output"
+
+        echo "Saved 2: $output"
     }
 
 #    video-merge_w_audio_stream() {
