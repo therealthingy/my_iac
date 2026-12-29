@@ -1,4 +1,4 @@
-# Packer templates + ~~Terraform~~OpenTofu provisioning
+# Packer templates + [~~Terraform~~OpenTofu provisioning](provision/)
 TODO
 
 ```bash
@@ -6,7 +6,7 @@ terraform apply
 ```
 
 
-# Configuration via Ansible
+# [Configuration (via Ansible)](config/)
 ## TODOs
 ### Windows
 - CONFIG  FF settings:
