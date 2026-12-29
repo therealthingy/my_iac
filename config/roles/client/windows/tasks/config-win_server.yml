@@ -1,0 +1,80 @@
+---
+- name: Convert evaluation SKU 2 full edition
+  block:
+    - name: Check edition
+      ansible.windows.win_shell: |
+        (DISM /online /Get-CurrentEdition | Select-String "Current Edition :").ToString().Split(":")[1].Trim()
+      changed_when: false
+      register: cmd_current_sku
+
+    - name: Convert 2 non-evaluation
+      ansible.windows.win_shell: |
+        DISM /online /Set-Edition:{{ target_edition }} /ProductKey:{{ product_key }} /AcceptEula /NoRestart
+      when: "'Eval' in cmd_current_sku.stdout"
+      # NOTE: `DISM` exits w/ `3010` if a reboot is required
+      failed_when: dism_result.rc not in [0, 3010]
+      changed_when: dism_result.rc in [0, 3010]
+      # TODO: Reboot if necessary
+
+# Configure Windows Server as a Desktop Workstation
+- name: "Scheduling: Prioritize foreground apps"
+  ansible.windows.win_regedit:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl
+    name: Win32PrioritySeparation
+    data: 38
+    type: dword
+
+- name: Windows features
+  block:
+    - name: Windows features (I)
+      ansible.windows.win_feature:
+        name:
+          - qWave # Quality Windows Audio Video Experience
+          - Server-Media-Foundation # Media Foundation codecs/playback
+          - Search-Service # Windows Search Engine
+        state: present
+      # TODO: Reboot if necessary
+
+    - name: Windows features (II)
+      ansible.windows.win_feature:
+        name:
+          - Wireless-Networking
+          - Biometric-Framework # Windows Biometric Framework
+        state: present
+      when: ansible_facts.virtualization_role != 'guest'
+      # TODO: Reboot if necessary
+
+- name: Services
+  ansible.windows.win_service:
+    name: "{{ item }}"
+    start_mode: auto
+    state: started
+  loop:
+    - Audiosrv # Windows Audio
+    - AudioEndpointBuilder
+    - Themes # Visual styles/themes
+    - WSearch # Windows Search
+
+# NETWORK: TODO: Consider setting network profile 2 Private (4 home/local discovery)
+
+- name: Create standard/admin local user account
+  block:
+    - name: Create new user
+      ansible.windows.win_user:
+        name: "{{ server_admin_user.name }}"
+        password: "{{ server_admin_user.pw }}"
+        state: present
+        groups:
+          - Administrators
+          - Users
+      register: op_new_admin_user
+
+    # TODO: Must be last task in playbook, otherwise the playbook will fail if run using Administrator acc.
+    - name: Disable built-in Administrator account
+      ansible.windows.win_user:
+        name: Administrator
+        account_disabled: true
+      when:
+        - op_new_admin_user is succeeded
+        #- ansible_user | lower != 'administrator'
+  when: server_admin_user is defined

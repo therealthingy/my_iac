@@ -35,7 +35,7 @@
   with_items: "{{ choco_packages }}"
   loop_control:
     loop_var: choco_package
-  when: ansible_facts['virtualization_role'] != 'guest'
+  when: ansible_facts.virtualization_role != 'guest'
 
 - name: Clean chocolatey & nuget cache
   block:

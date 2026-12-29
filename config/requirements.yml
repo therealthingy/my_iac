@@ -7,8 +7,8 @@ collections:
 
   # Windows stuff
   - name: ansible.windows
-  - name: chocolatey.chocolatey
   - name: community.windows
+  - name: chocolatey.chocolatey
 
 roles:
   - name: geerlingguy.docker

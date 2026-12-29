@@ -7,12 +7,12 @@
     power_ac_sleep_timeout_min: 0
     power_dc_sleep_timeout_min: 0
     power_hibernation_enabled: False
-  when: ansible_facts['virtualization_role'] == 'guest'
+  when: ansible_facts.virtualization_role == 'guest'
 
 - name: Configure hibernation
   ansible.windows.win_powershell:
     script: |
-      powercfg -h {{ "on" if power_hibernation_enabled | default(true) else "off"  }}
+      powercfg -h {{ "on" if power_hibernation_enabled | default(True) else "off"  }}
 
 - name: Configure display timeout
   ansible.windows.win_powershell:

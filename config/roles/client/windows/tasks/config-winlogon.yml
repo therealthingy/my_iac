@@ -12,7 +12,7 @@
     username: "{{ ansible_facts['user_id'] }}"
     password: "{{ ansible_password }}"
     state: present
-  when: ansible_facts['virtualization_role'] == 'guest'
+  when: ansible_facts.virtualization_role == 'guest'
 
 #- name: Disable Secure Attention Sequence
 #  ansible.windows.win_regedit:
