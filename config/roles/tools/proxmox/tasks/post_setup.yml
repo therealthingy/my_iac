@@ -39,13 +39,24 @@
   become: true
 ##############################################################
 
-#
-# TODO: Consider moving the following stuff 2 Teraform …
-#
-#
-# TODO: terraform
+# TODO: Consider moving the following stuff 2 Terraform …
 
-# TODO: Add mail recipient address instead 4 root user and add `--mailto-user root@pam` instead
+- name: Setup local storage 4 BTRFS w/o COW 4 VMS (2 avoid COW-on-COW)
+  block:
+    - name: Create images (VMs) dir
+      ansible.builtin.file:
+        path: "{{ local_btrfs_storage_path }}/images"
+        state: directory
+        mode: "0755"
+
+    # NOTE: VERIFY: `lsattr -d /path/2/images`
+    - name: Disable COW
+      ansible.builtin.file:
+        path: "{{ local_btrfs_storage_path }}/images"
+        attributes: "+C"
+  become: true
+
+# - TODO: Add mail recipient address instead 4 root user and add `--mailto-user root@pam` instead
 # SEE ALSO: https://forum.proxmox.com/threads/creating-the-notifications-cfg-file.162754/
 # VALIDATE:
 #   - Check `/etc/pve/notifications.cfg`
@@ -83,18 +94,5 @@
       changed_when: pvesh_create.rc == 0
   when: notifications_mail is defined
   become: true
-
+#
 # ( TODO: TLS cert   (Datacenter -> ACME: DNS challenge (Challenge Plugins)); create cert 4 each node   ==> https://www.youtube.com/watch?v=VAJWUZ3sTSI&t=405s )
-
-- name: Download iso images
-  ansible.builtin.get_url:
-    url: "{{ iso_image }}"
-    dest: /var/lib/vz/template/iso/
-    mode: "0644"
-  loop_control:
-    loop_var: iso_image
-  with_items:
-    # Windows VirtIO; SEE: https://pve.proxmox.com/wiki/Windows_VirtIO_Drivers#virtio-win_Releases
-    - https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/virtio-win-0.1.302-1/virtio-win-0.1.302.iso
-  become: true
-  when: download_isos | default(false)

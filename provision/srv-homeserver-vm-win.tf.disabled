@@ -1,0 +1,104 @@
+##################################  ISOs  ##################################
+resource "proxmox_download_file" "homeserver_iso_virtiowin" {
+  content_type = "iso"
+  url          = "https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso"
+
+  datastore_id = var.proxmox_storage_local_id
+  node_name    = var.proxmox_host_node_name
+
+  overwrite = false # Prevent re-downloading when daily image changes
+}
+
+##################################  VMs  ##################################
+# TODO: FIRMWARE:
+#   - Enable SVM Mode (AMD-V virtualization)
+#   - Enable IOMMU
+
+resource "proxmox_virtual_environment_vm" "homeserver_vm_win" {
+  name        = "windows-11-workstation"
+  description = "Win11 + AMD Ryzen iGPU passthrough"
+  node_name   = var.proxmox_host_node_name
+
+  vm_id   = 220
+  on_boot = false
+
+  agent {
+    enabled = false # NOTE: Keep disabled until the VirtIO guest tools are installed
+  }
+
+  machine = "q35"
+
+  bios = "ovmf"
+  efi_disk {
+    datastore_id      = var.proxmox_storage_local_id
+    type              = "4m"
+    pre_enrolled_keys = true # Enable Secure Boot
+  }
+
+  # vTPM 2.0
+  tpm_state {
+    datastore_id = var.proxmox_storage_local_id
+    version      = "v2.0"
+  }
+
+  cpu {
+    cores = 6
+    type  = "host"
+    units = 100
+  }
+  memory {
+    dedicated = 16384
+    floating  = 0 # PCIe passthrough locks all VM RAM in host memory
+  }
+
+  vga {
+    type = "none" # TODO -- iGPU: Set 2 "none" once the AMD driver is installed
+  }
+
+  scsi_hardware = "virtio-scsi-single"
+  disk {
+    datastore_id = var.proxmox_storage_local_id
+    size         = 120 # GB
+    file_format  = "raw"
+    interface    = "scsi0"
+    iothread     = true
+    ssd          = true
+    discard      = "on"
+  }
+
+  # CD-ROM 2: VirtIO Drivers ISO (needed during Windows setup to see the scsi0 disk and network)
+  disk {
+    datastore_id = var.proxmox_storage_local_id
+    file_id      = proxmox_download_file.homeserver_iso_virtiowin.id
+    interface    = "ide0"
+    media        = "cdrom"
+  }
+
+  network_device {
+    bridge = "vmbr0"
+    model  = "virtio"
+  }
+
+  # PCI Device 0: AMD Ryzen iGPU (TODO: Find exact PCI address via `lspci -nn | grep -i vga`)
+  hostpci {
+    device  = "hostpci0"
+    id      = "0000:04:00.0" # TODO: Replace w/ iGPU's PCI bus ID
+    pcie    = true
+    xvga    = true # Primary GPU (primary-gpu=1)
+    rombar  = true
+    romfile = "vbios_ryzen.bin" # TODO: Extracted VBIOS placed in `/usr/share/kvm/`
+  }
+
+  # PCI Device 1: AMD iGPU Audio Controller (required alongside the iGPU to prevent Error 43)
+  hostpci {
+    device  = "hostpci1"
+    id      = "0000:04:00.1" # TODO: Replace w/ iGPU audio device's PCI bus ID
+    pcie    = true
+    rombar  = true
+    romfile = "AMDGopDriver.rom" # TODO: GOP ROM placed in `/usr/share/kvm/`
+  }
+
+  operating_system {
+    type = "win11"
+  }
+}

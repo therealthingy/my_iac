@@ -1,9 +1,63 @@
 # Packer templates + [~~Terraform~~OpenTofu provisioning](provision/)
-TODO
+## Proxmox
+- PREREQ.s:
+  - User:
+    - Create role: Datacenter &rarr; Permissions &rarr; Roles &rarr;
+      Name: `TerraformProvision`
+      Privileges:
+        ```
+        Datastore.Allocate
+        Datastore.AllocateSpace
+        Datastore.AllocateTemplate
+        Datastore.Audit
+        Mapping.Use
+        Pool.Allocate
+        Pool.Audit
+        SDN.Use
+        Sys.Audit
+        Sys.Console
+        Sys.Modify
+        Sys.PowerMgmt
+        VM.Allocate
+        VM.Audit
+        VM.Clone
+        VM.Config.CDROM
+        VM.Config.CPU
+        VM.Config.Cloudinit
+        VM.Config.Disk
+        VM.Config.HWType
+        VM.Config.Memory
+        VM.Config.Network
+        VM.Config.Options
+        VM.Migrate
+        #VM.Monitor
+        VM.PowerMgmt
+        ```
+    - Create Group: Datacenter &rarr; Permissions &rarr; Groups &rarr; Add group `terraform`
+    - Create `Group Permission`: `/`, Group: `terraform`, Role: `TerraformProvision`
+    - Create user: Datacenter &rarr; Users &rarr; Add user `terraform` w/ Group: `terraform`
+  - Create `API Tokens`:
+    - User: `terraform`, Token ID: `terraform`, uncheck `Privilege Separation`
+    - Copy token
 
-```bash
-terraform apply
-```
+- COMMANDs:
+  ```bash
+  terraform init
+
+  terraform {fmt,validate}
+
+  terraform show
+  terraform state subcommand
+
+  [TF_LOG=DEBUG] terraform {plan,apply} [--auto-approve]
+  terraform destroy [--auto-approve]
+  ```
+
+- ADVICE:
+  - SSD wear:
+    - Use `file_format` `raw` (not `qcow2`) 2 avoid COW-on-COW
+    - Place the vm raw images into an own btrfs subvolume ?!
+
 
 
 # [Configuration (via Ansible)](config/)

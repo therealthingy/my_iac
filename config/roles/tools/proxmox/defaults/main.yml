@@ -1,0 +1,2 @@
+---
+local_btrfs_storage_path: "/var/lib/pve/local-btrfs"

@@ -15,14 +15,17 @@
 
 - ansible.builtin.include_tasks: "{{ included_common_config_task }}"
   loop:
-    - linux/config-grub.yml
+    - linux/config-root.yml
+    - linux/config-systemd_jounald-volatile.yml
+    #
     - linux/config-swapfile.yml
+    - linux/config-grub.yml
   loop_control:
     loop_var: included_common_config_task
   when: ansible_facts.os_family != 'Darwin'
 
 # NOTE: Verify `sudo -l`
-- name: "Enable password-less `sudo` 4 '{{ user.name }}'"
+- name: Enable password-less `sudo`
   ansible.builtin.template:
     src: passwordless_sudo.j2
     dest: "/etc/sudoers.d/99-{{ user.name }}-nopasswd" # Will override values in `/etc/sudoers.d/90-cloud-init-users` (last match wins)
@@ -31,27 +34,4 @@
     mode: 0440
     validate: visudo -cf %s
   become: true
-  when: passwordless_sudo_enabled | default(false)
-
-# NOTE: VERIFY:
-#   - CONFIG: `systemd-analyze cat-config systemd/journald.conf`
-#   - SIZE: `journalctl --disk-usage`
-#   - LOG LOCATION: `du -sh /run/log/journal /var/log/journal 2>/dev/null`
-- name: Volatile journal
-  block:
-    - name: "[Debian/Ubuntu] Create dir"
-      ansible.builtin.file:
-        path: /etc/systemd/journald.conf.d/
-        state: directory
-        mode: 0755
-
-    - name: "[Debian/Ubuntu] Volatile journal"
-      ansible.builtin.template:
-        src: linux/journald-volatile.conf.j2
-        dest: /etc/systemd/journald.conf.d/volatile.conf
-        mode: 0644
-  notify: restart systemd-journald
-  become: true
-  when:
-    - ansible_facts.os_family != 'Darwin'
-    - volatile_journal | default(true)
+  when: passwordless_sudo_enabled | default(False)

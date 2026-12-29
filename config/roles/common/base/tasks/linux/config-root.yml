@@ -1,0 +1,21 @@
+---
+- name: root user
+  block:
+    # NOTE: VERIFY: `passwd -l root`
+    - name: root - Change pw
+      ansible.builtin.user:
+        name: root
+        password: "{{ root_pw | password_hash('sha512', 65534 | random(seed=inventory_hostname) | string) }}"
+        update_password: always
+      no_log: true
+      when: root_acc_pw | default(None) is string
+
+    - name: root - Disable local TTY console login
+      ansible.builtin.user:
+        name: root
+        password_lock: true
+      when: root_acc_pw | default(None) is None
+  become: true
+  when: ansible_user_id != 'root'
+#
+# NOTE: ssh root login is configured elsewhere

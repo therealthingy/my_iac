@@ -5,13 +5,9 @@ all:
     # --  "System specific"  --
     clients_workstation:
       hosts:
-#        local_mac:
 
     clients_devel:
       hosts:
-#        local_mac:
-#          ansible_connection: local
-#          ansible_host: 127.0.0.1
 
     clients_media:
       hosts:
@@ -294,7 +290,6 @@ all:
     servers_proxmox:
       hosts:
         l0-pserve:
-          static_host_ip: 172.16.207.153
           hostname: l0-pserve
           domainname: !vault |
             $ANSIBLE_VAULT;1.1;AES256
@@ -303,6 +298,9 @@ all:
             62373235623036346433656237643036616334616532616534396132303566663131396361373936
             3865313864623239310a613331396235643938656333336637356163613165656665653231336632
             3065
+          root_acc_pw: None
+          #
+          static_host_ip: 172.16.207.153
           #
           notifications_mail:
             smtp_host: !vault |
