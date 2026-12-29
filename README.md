@@ -1,5 +1,9 @@
-# Packer templates + ~~OpenTofu~~Terraform provisioning
+# Packer templates + ~~Terraform~~OpenTofu provisioning
 TODO
+
+```bash
+terraform apply
+```
 
 
 # Configuration via Ansible

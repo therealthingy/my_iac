@@ -149,6 +149,13 @@
   become: false
   when: not (hw_hypervisor | default('') | length > 0)
 
+- name: "[Darwin] Administration"
+  community.general.homebrew:
+    name:
+      - opentofu # terraform replacement
+  become: false
+  when: ansible_facts.os_family == 'Darwin'
+
 - name: Misc. tools
   block:
     - name: "[Darwin] Install homebrew packages" # TODO: Add flatpak counterparts 4 Linux & check whether VM
