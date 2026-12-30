@@ -90,7 +90,7 @@
       when:
         - ansible_facts.os_family != 'Darwin'
         - hw_is_rpi == False
-        - not (hw_hypervisor | default('') | length > 0)
+        - not (hw_hypervisor | default('', True) | length > 0)
   become: true
 
 - name: Install networking tools

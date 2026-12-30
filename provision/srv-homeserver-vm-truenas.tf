@@ -4,7 +4,7 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_truedockernas" {
   description = "TrueNAS + Docker"
   node_name   = var.proxmox_host_node_name
 
-  vm_id   = 666
+  vm_id   = 201
   on_boot = true
 
   agent {

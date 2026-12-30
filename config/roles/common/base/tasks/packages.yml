@@ -51,13 +51,14 @@
     # `fwupdmgr {refresh --force,get-updates}`
     - name: "[Debian/Ubuntu] Firmware updater"
       ansible.builtin.apt:
-        name: fwupd
+        name:
+          - fwupd
         state: present
       become: true
       when:
         - ansible_facts.os_family != 'Darwin'
         - hw_is_rpi == False
-        - not (hw_hypervisor | default('') | length > 0)
+        - not (hw_hypervisor | default('', True) | length > 0)
 
     - name: "[Debian/Ubuntu] BTRFS stuff"
       ansible.builtin.apt:

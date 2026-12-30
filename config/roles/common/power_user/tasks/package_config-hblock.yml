@@ -49,5 +49,5 @@
                 job: "{{ result_hblock.stdout }} -H /etc/hblock.d/header -A /etc/hblock.d/whitelist.list -D /etc/hblock.d/blacklist.list -q"
       become: true
   when:
-    - not (hw_hypervisor | default('') | length > 0)
+    - not (hw_hypervisor | default('', True) | length > 0)
     - ansible_facts.os_family == 'Darwin' # TODO: Add Ubuntu

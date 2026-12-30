@@ -293,7 +293,7 @@
               state: present
           loop_control:
             loop_var: gnome_setting
-          when: not (hw_hypervisor | default('') | length > 0)
+          when: not (hw_hypervisor | default('', True) | length > 0)
 
         - name: GNOME - Set settings [VMs]
           community.general.dconf:
@@ -310,7 +310,7 @@
               state: present
           loop_control:
             loop_var: gnome_setting
-          when: hw_hypervisor | default('') | length > 0
+          when: hw_hypervisor | default('', True) | length > 0
       become: false
 
     - name: Set installed apps as default
@@ -364,7 +364,7 @@
           become: true
   when:
     - "'gdm3' in ansible_facts.packages"
-    - hw_hypervisor | default('') | length > 0 # TODO: Add also `autologin_enabled` value
+    - hw_hypervisor | default('', True) | length > 0 # TODO: Add also `autologin_enabled` value
 
 - name: Perform initial-run only tasks  (which shall never be run again once completed)
   block:

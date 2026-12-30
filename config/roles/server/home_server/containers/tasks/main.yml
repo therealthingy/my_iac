@@ -7,7 +7,6 @@
     - service-bitwarden.yml
     - service-dl_services.yml
     - service-vpn.yml
-    - service-copyparty.yml
     - service-immich.yml
     - service-pihole.yml
   loop_control:

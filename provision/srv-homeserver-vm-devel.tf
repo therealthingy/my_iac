@@ -15,7 +15,7 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_devel" {
   description = "Devel VM"
   node_name   = var.proxmox_host_node_name
 
-  vm_id   = 210
+  vm_id   = 202
   on_boot = true
 
   agent {

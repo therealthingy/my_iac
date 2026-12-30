@@ -147,7 +147,7 @@
       loop_control:
         loop_var: package
   become: false
-  when: not (hw_hypervisor | default('') | length > 0)
+  when: not (hw_hypervisor | default('', True) | length > 0)
 
 - name: "[Darwin] Administration"
   community.general.homebrew:

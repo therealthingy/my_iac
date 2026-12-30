@@ -19,4 +19,4 @@
   become: true
   when:
     - ansible_facts.os_family != 'Darwin'
-    - hw_hypervisor | default('') | length > 0
+    - hw_hypervisor | default('', True) | length > 0

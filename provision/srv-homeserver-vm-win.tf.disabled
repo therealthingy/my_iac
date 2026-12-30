@@ -16,7 +16,7 @@ resource "proxmox_download_file" "homeserver_iso_virtiowin" {
 
 resource "proxmox_virtual_environment_vm" "homeserver_vm_win" {
   name        = "windows-11-workstation"
-  description = "Win11 + AMD Ryzen iGPU passthrough"
+  description = "Win11 + iGPU passthrough"
   node_name   = var.proxmox_host_node_name
 
   vm_id   = 220

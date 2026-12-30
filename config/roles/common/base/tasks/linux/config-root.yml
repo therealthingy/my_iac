@@ -5,7 +5,7 @@
     - name: root - Change pw
       ansible.builtin.user:
         name: root
-        password: "{{ root_pw | password_hash('sha512', 65534 | random(seed=inventory_hostname) | string) }}"
+        password: "{{ root_acc_pw | password_hash('sha512', 65534 | random(seed=inventory_hostname) | string) }}"
         update_password: always
       no_log: true
       when: root_acc_pw | default(None) is string
@@ -14,7 +14,7 @@
       ansible.builtin.user:
         name: root
         password_lock: true
-      when: root_acc_pw | default(None) is None
+      when: root_acc_pw | default(None) == None
   become: true
   when: ansible_user_id != 'root'
 #
