@@ -1,4 +1,12 @@
 ---
+- name: Check `root` is enabled
+  ansible.builtin.assert:
+    that:
+      - root_acc_pw is defined
+      - root_acc_pw is string
+    fail_msg: "`root` may not be disabled"
+    success_msg: "`root` is enabled"
+
 ##############################################################
 # Relevant [PVE Post Install community script](https://community-scripts.org/docs/tools/pve/post-pve-install):
 #    `bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/tools/pve/post-pve-install.sh)"`

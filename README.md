@@ -88,13 +88,6 @@
 
 
 ### GENERAL
-- `.zshrc`:
-  - `video-trim_keep` fct.:
-    - FIX !!!!!!!!!!!!!!!!!!!!11!!1!1111
-    - allow omitting hours
-    - validate: monotonically increasing
-    - preview option ?!?
-
 - Firefox settings:
   ```
   extensions:
@@ -429,7 +422,7 @@
       - Boot order:
         - Disable USB- & network external boot options
         - Set `Debian` (File: `EFI/debian/shimaa64.efi`) as first boot entry
-    - Update dbx: `fwupdmgr refresh && fwupdmgr update` (`apt install -y fwupd`)
+    - Update *dbx*: `fwupdmgr refresh && fwupdmgr update` (`apt install -y fwupd`)
     - Verify Secure Boot  (+ list supported "security-related HW features"):
       ```bash
       sudo mokutil --sb-state
@@ -481,11 +474,16 @@
         -outform der \
         -out /tmp/secure-boot-certificate.der
 
+      #     - OPTIONAL: Clear old certs
+      sudo mokutil --reset
+      sudo reboot
+      # MOK manager -> `Reset MOK`
+
       #     - Import it:
       sudo mokutil --import /tmp/secure-boot-certificate.der
 
-      # Delete old Type #1 (.conf) entries:
-      sudo bash -c 'rm /boot/efi/loader/entries/*.conf'
+      # Delete old Type #1 (.conf) entries  +  old UKIs (Type #2; may resulting in not working LUKS passphrase prompt):
+      sudo bash -c 'rm /boot/efi/loader/entries/*.conf  ;  rm /boot/efi/EFI/Linux/*.efi'
 
       # Generate the UKI Image:
       sudo dpkg-reconfigure linux-image-$(uname -r)
@@ -511,14 +509,15 @@
     - NOTE -- "DEBUGGING":
       - LUKS:
         - List slots: `sudo cryptsetup luksDump /dev/nvme0n1p3`
-        - Wipe slot (e.g., TPM enrollment): `sudo systemd-cryptenroll /dev/nvme0n1p3 [--wipe-slot 3]`
+        - Wipe slot (e.g., TPM enrollment): ~~`sudo systemd-cryptenroll /dev/nvme0n1p3 [--wipe-slot 3]`~~`sudo cryptsetup luksKillSlot /dev/sdX <slot>`
+        - Add shorter passphrase 4 debugging: `sudo cryptsetup luksAddKey [--new-key-slot x] /dev/sdX [/path/to/keyfile]`
       - TPM:
         - Show PCR values:
           - `sudo systemd-analyze pcrs`
           - ( `sudo tpm2_pcrread sha256:0,1,2,7,11` (via `tpm2-tools`) )
         - ( TPM availability: `sudo ls -l /dev/tpmrm0` )
 
-##### Debian based
+##### Debian-based
 - WORKAROUND 4  AFTER UPGRADING: `netplan apply` failing (Network-Manager not available)  /  no netplan yml file:
   ```
   # /etc/systemd/network/00-if.network:

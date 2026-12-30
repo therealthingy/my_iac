@@ -57,6 +57,7 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_devel" {
 
   # Cloud-Init
   initialization {
+    datastore_id = var.proxmox_storage_local_id
     ip_config {
       ipv4 {
         address = "dhcp" # (static: "192.168.1.50/24", gateway = "192.168.1.1")

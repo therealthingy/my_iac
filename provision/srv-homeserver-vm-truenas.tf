@@ -26,7 +26,7 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_truedockernas" {
     units = 100
   }
   memory {
-    dedicated = 8192
+    dedicated = 16384
     floating  = 0 # Disable ballooning
   }
 
@@ -40,6 +40,10 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_truedockernas" {
   }
 
   # HBA passthrough
+  #   NOTE: VERIFY: IOMMU enabled: `sudo dmesg | grep -e DMAR -e IOMMU`
+  #   MAPPING:
+  #     ~~FIND HBA: `lspci -nn | grep -iE "sas|raid|scsi|hba|lsi|broadcom"`~~
+  #     FIND NVME: `lspci -nn | grep -i nvme` -> vendor:id
   hostpci {
     device  = "hostpci0"
     mapping = "lsi-hba" # Or use id = "0000:02:00.0"
