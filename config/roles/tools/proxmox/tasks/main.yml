@@ -1,3 +1,4 @@
 ---
 - ansible.builtin.import_tasks: debian_install.yml
 - ansible.builtin.import_tasks: post_setup.yml
+- ansible.builtin.import_tasks: terraform_deployment.yml

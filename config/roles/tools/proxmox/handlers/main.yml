@@ -7,3 +7,10 @@
     reboot_timeout: 600
     test_command: uptime
   become: true
+
+- name: ifupdown2 - Reload config
+  ansible.builtin.command: ifreload -a
+  become: true
+  # Avoid time out while the bridge comes up
+  async: 15
+  poll: 0

@@ -7,6 +7,7 @@ resource "proxmox_download_file" "homeserver_iso_virtiowin" {
   node_name    = var.proxmox_host_node_name
 
   overwrite = false # Prevent re-downloading when daily image changes
+  #overwrite_unmanaged = true
 }
 
 ##################################  VMs  ##################################
@@ -15,8 +16,9 @@ resource "proxmox_download_file" "homeserver_iso_virtiowin" {
 #   - Enable IOMMU
 
 resource "proxmox_virtual_environment_vm" "homeserver_vm_win" {
-  name        = "windows-11-workstation"
-  description = "Win11 + iGPU passthrough"
+  name        = "${var.proxmox_host_node_name}-win_workstation"
+  description = "Win w/ iGPU passthrough"
+
   node_name   = var.proxmox_host_node_name
 
   vm_id   = 220
@@ -76,7 +78,8 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_win" {
 
   network_device {
     bridge = "vmbr0"
-    model  = "virtio"
+    #vlan_id = 4
+    model   = "virtio"
   }
 
   # PCI Device 0: AMD Ryzen iGPU (TODO: Find exact PCI address via `lspci -nn | grep -i vga`)

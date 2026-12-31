@@ -112,3 +112,65 @@
     purge: true
   become: true
   notify: Reboot proxmox host
+##############################################################
+
+- name: Network config -- create bridge # (missing when manually installing Proxmox on Debian)
+  block:
+    - ansible.builtin.copy:
+        dest: /etc/network/interfaces
+        content: |
+          source /etc/network/interfaces.d/*
+          auto lo
+          iface lo inet loopback
+        owner: root
+        group: root
+        mode: '0644'
+        backup: "{{ ansible_default_ipv4.interface != 'vmbr0' }}" # Create timestamped copy of og file
+
+    - ansible.builtin.file:
+        path: /etc/network/interfaces.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - ansible.builtin.copy:
+        dest: "/etc/network/interfaces.d/{{ iface }}"
+        content: |
+          iface {{ iface }} inet manual
+        owner: root
+        group: root
+        mode: '0644'
+      loop: "{{ ansible_interfaces | sort }}"
+      vars:
+        # Gather metadata about current interface
+        iface_data: "{{ hostvars[inventory_hostname]['ansible_' + (iface | replace('-', '_'))] | default({}) }}"
+      loop_control:
+        loop_var: iface
+      when:
+        - iface_data.type | default('') == 'ether' # Only ethernet (no loopback, WireGuard tunnels, etc.)
+        - iface is not match('^(vmbr|bond|tap|fwbr|fwpr|fwln|veth)') # Ignore Proxmox virtual interfaces
+        - "'.' not in iface" # Ignore VLAN sub-interfaces (e.g., `enp3s0.10`)
+
+    - name: Networking -- Create `vmbr0` bridge
+      ansible.builtin.copy:
+        dest: /etc/network/interfaces.d/vmbr0
+        # !!!  WARNING: Will only be updated initially  !!!
+        content: |
+          auto vmbr0
+          iface vmbr0 inet static
+                  address {{ ansible_default_ipv4.address }}/{{ ansible_default_ipv4.prefix }}
+                  gateway {{ ansible_default_ipv4.gateway }}
+                  bridge-ports {{ ansible_default_ipv4.interface }}
+                  bridge-stp off
+                  bridge-fd 0
+                  bridge-vlan-aware yes
+                  bridge-vids 2-4094
+          iface vmbr0 inet6 dhcp
+              accept_ra 2
+        owner: root
+        group: root
+        mode: '0644'
+      when: ansible_default_ipv4.interface != 'vmbr0' # Otherwise `ansible_default_ipv4.address` would be wrong
+  notify: ifupdown2 - Reload config
+  become: true

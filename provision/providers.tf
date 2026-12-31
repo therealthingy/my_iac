@@ -12,8 +12,16 @@ provider "proxmox" {
   insecure  = var.proxmox_host_endpoint_insecure
   api_token = var.proxmox_host_endpoint_api_token
 
-  #ssh {
-  #  agent    = true
-  #  username = var.proxmox_host_user
-  #}
+  ssh {
+    username = var.proxmox_host_ssh_user
+
+    private_key = file(var.proxmox_host_ssh_skey)
+    agent       = true
+
+    #node {
+    #  name    = "pve" # node_name
+    #  address = "https://example.com"
+    #  port    = 22
+    #}
+  }
 }

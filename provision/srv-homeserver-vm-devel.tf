@@ -1,3 +1,7 @@
+locals {
+  vm_id = 202
+}
+
 ##################################  ISOs  ##################################
 resource "proxmox_download_file" "homeserver_img_ubuntu" {
   content_type = "iso"
@@ -6,16 +10,18 @@ resource "proxmox_download_file" "homeserver_img_ubuntu" {
   datastore_id = var.proxmox_storage_local_id
   node_name    = var.proxmox_host_node_name
 
-  overwrite = false # Prevent re-downloading when daily image changes
+  overwrite           = false # Prevent re-downloading when daily image changes
+  #overwrite_unmanaged = true
 }
 
 ##################################  VMs  ##################################
 resource "proxmox_virtual_environment_vm" "homeserver_vm_devel" {
-  name        = "Devel-VM"
+  name        = "${var.proxmox_host_node_name}-devel-vm"
   description = "Devel VM"
-  node_name   = var.proxmox_host_node_name
 
-  vm_id   = 202
+  node_name = var.proxmox_host_node_name
+
+  vm_id   = local.vm_id
   on_boot = true
 
   agent {
@@ -60,19 +66,23 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_devel" {
     datastore_id = var.proxmox_storage_local_id
     ip_config {
       ipv4 {
-        address = "dhcp" # (static: "192.168.1.50/24", gateway = "192.168.1.1")
+        #address = "dhcp"
+        address = "${var.proxmox_network_ipv4_prefix_octets}.${local.vm_id}/24"
+        gateway = "${var.proxmox_network_ipv4_prefix_octets}.${var.proxmox_network_gateway_octet}"
       }
     }
 
     user_account {
       username = var.proxmox_vm_cloudinit_user
+      password = var.proxmox_vm_cloudinit_pw
       keys     = [trimspace(file(var.proxmox_vm_cloudinit_ssh_pkey))]
     }
   }
 
   network_device {
     bridge = "vmbr0"
-    model  = "virtio"
+    #vlan_id = 3
+    model = "virtio"
   }
 
   operating_system {

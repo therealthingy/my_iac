@@ -29,7 +29,8 @@
         VM.Config.Memory
         VM.Config.Network
         VM.Config.Options
-        VM.Migrate
+        VM.GuestAgent.Audit
+        #VM.Migrate
         #VM.Monitor
         VM.PowerMgmt
         ```

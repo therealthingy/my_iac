@@ -1,3 +1,5 @@
+
+##################################  STORAGE  ##################################
 # Create Storage specifically 4 BTRFS (instead of using the builtin `local`) w/o COW
 resource "proxmox_storage_directory" "homeserver_storage_local" {
   id      = var.proxmox_storage_local_id

@@ -1,0 +1,74 @@
+---
+# Stuff which can't be done w/ terraform
+#
+- name: Make ansible user usable 4 terraform
+  community.general.sudoers:
+    name: "99-{{ user.name }}-pwless" # Will override values in `/etc/sudoers.d/90-cloud-init-users` (last match wins)
+    user: "{{ user.name }}"
+    host: "ALL"
+    runas: "root"
+    nopassword: true
+    commands:
+      - /usr/sbin/pvesm
+      - /usr/sbin/qm
+  become: true
+
+##############################################################
+
+# TODO: Consider moving the following stuff 2 Terraform …
+
+- name: Setup local storage 4 BTRFS w/o COW 4 VMS (2 avoid COW-on-COW)
+  block:
+    - name: Create images (VMs) dir
+      ansible.builtin.file:
+        path: "{{ local_btrfs_storage_path }}/images"
+        state: directory
+        mode: "0755"
+
+    # NOTE: VERIFY: `lsattr -d /path/2/images`
+    - name: Disable COW
+      ansible.builtin.file:
+        path: "{{ local_btrfs_storage_path }}/images"
+        attributes: "+C"
+  become: true
+
+# - TODO: Add mail recipient address instead 4 root user and add `--mailto-user root@pam` instead
+# SEE ALSO: https://forum.proxmox.com/threads/creating-the-notifications-cfg-file.162754/
+# VALIDATE:
+#   - Check `/etc/pve/notifications.cfg`
+#   - `pvesh get /cluster/notifications/endpoints/smtp`
+#   - SEND test MAIL: `sudo pvesh create /cluster/notifications/targets/notification_mail/test`
+- name: Setup notifications
+  block:
+    - name: Create target
+      ansible.builtin.command: >
+        pvesh create /cluster/notifications/endpoints/smtp
+        --name {{ notifications_mail.name | default("notification_mail") }}
+        --server {{ notifications_mail.smtp_host }}
+        --port {{ notifications_mail.smtp_port | default(587) | int }}
+        --mode {{ notifications_mail.smtp_enc | default("starttls") }}
+        --username {{ notifications_mail.smtp_username }}
+        --password {{ notifications_mail.smtp_password }}
+        --from-address {{ notifications_mail.smtp_username }}
+        --mailto {{ notifications_mail.system_admin_mail }}
+      register: pvesh_create
+      failed_when:
+        - pvesh_create.rc != 0
+        - "'already exists' not in pvesh_create.stderr"
+      changed_when: pvesh_create.rc == 0
+
+    - name: Create matcher
+      ansible.builtin.command: >
+        pvesh create /cluster/notifications/matchers
+        --name {{ notifications_mail.name | default("notification_mail") }}_matcher
+        --mode all
+        --target {{ notifications_mail.name | default("notification_mail") }}
+      register: pvesh_create
+      failed_when:
+        - pvesh_create.rc != 0
+        - "'already exists' not in pvesh_create.stderr"
+      changed_when: pvesh_create.rc == 0
+  when: notifications_mail is defined
+  become: true
+#
+# ( TODO: TLS cert   (Datacenter -> ACME: DNS challenge (Challenge Plugins)); create cert 4 each node   ==> https://www.youtube.com/watch?v=VAJWUZ3sTSI&t=405s )
