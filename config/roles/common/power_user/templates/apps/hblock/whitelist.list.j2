@@ -1,6 +1,4 @@
 {{ ansible_managed | comment }}
-{% if app_hblock is defined %}
-{% for domain in app_hblock.allow %}
+{% for domain in app_hblock.allow | default([]) %}
 {{ domain }}
 {% endfor %}
-{% endif %}

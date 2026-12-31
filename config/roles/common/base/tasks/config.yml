@@ -25,7 +25,9 @@
   when: ansible_facts.os_family != 'Darwin'
 
 # NOTE: Verify `sudo -l`
+# TODO: Replace w/ `community.general.sudoers` once Darwin works
 - name: Enable password-less `sudo`
+  # NOTE: SYNTAX: `who hosts=(runas_user:runas_group) NOPASSWD: commands`
   ansible.builtin.template:
     src: passwordless_sudo.j2
     dest: "/etc/sudoers.d/99-{{ user.name }}-nopasswd" # Will override values in `/etc/sudoers.d/90-cloud-init-users` (last match wins)

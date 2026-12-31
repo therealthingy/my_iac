@@ -1,0 +1,4 @@
+---
+- name: hblock - Update hosts
+  ansible.builtin.shell: hblock -H /etc/hblock.d/header -A /etc/hblock.d/whitelist.list -D /etc/hblock.d/blacklist.list
+  become: true

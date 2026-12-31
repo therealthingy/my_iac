@@ -17,10 +17,6 @@
 
 
 # Custom host records are listed here.
-{% if app_hblock is defined %}
-{% for entry in app_hblock.additional_hosts %}
-{%   for host_ip in entry.host_ips %}
-{{ host_ip }} {{ entry.domains | join(' ') }}
-{%   endfor %}
+{% for entry in app_hblock.additional_hosts | default([]) %}
+{{ entry.host_ip }} {{ entry.hostname }}
 {% endfor %}
-{% endif %}

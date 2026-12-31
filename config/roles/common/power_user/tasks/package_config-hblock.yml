@@ -29,6 +29,7 @@
             - whitelist.list
           loop_control:
             loop_var: config_file
+          notify: hblock - Update hosts
 
         - name: Setup cron job
           block:
