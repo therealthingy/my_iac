@@ -1,20 +1,5 @@
 ---
 # Stuff which can't be done w/ terraform
-#
-- name: Make ansible user usable 4 terraform
-  community.general.sudoers:
-    name: "99-{{ user.name }}-pwless" # Will override values in `/etc/sudoers.d/90-cloud-init-users` (last match wins)
-    user: "{{ user.name }}"
-    host: "ALL"
-    runas: "root"
-    nopassword: true
-    commands:
-      - /usr/sbin/pvesm
-      - /usr/sbin/qm
-  become: true
-
-##############################################################
-
 # TODO: Consider moving the following stuff 2 Terraform …
 
 - name: Setup local storage 4 BTRFS w/o COW 4 VMS (2 avoid COW-on-COW)

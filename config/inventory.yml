@@ -261,6 +261,8 @@ all:
     servers_proxmox:
       hosts:
         l0-pserve:
+          passwordless_sudo: False # TODO: Terraform permission workaround
+          #
           hostname: l0-pserve
           domainname: !vault |
             $ANSIBLE_VAULT;1.1;AES256
@@ -269,6 +271,12 @@ all:
             62373235623036346433656237643036616334616532616534396132303566663131396361373936
             3865313864623239310a613331396235643938656333336637356163613165656665653231336632
             3065
+          #
+          sshd:
+            authorized_keys:
+              - user: gg
+                key: "{{ lookup('file', lookup('env','HOME') + '/.ssh/local/l0-pserve.pub') }}"
+          #
           root_acc_pw: !vault |
             $ANSIBLE_VAULT;1.1;AES256
             64363931303336666665363934316463306561363330653839323938366461346262343136323039

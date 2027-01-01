@@ -26,6 +26,7 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_win" {
 
   agent {
     enabled = false # NOTE: Keep disabled until the VirtIO guest tools are installed
+    trim = true # QEMU Guest Agent triggers `fstrim` (within VM) after moving a disk or cloning a VM
   }
 
   machine = "q35"

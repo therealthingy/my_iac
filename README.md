@@ -360,6 +360,8 @@
 
       # Create the `@home` subvolume:
       btrfs subvolume create /mnt/@home
+      # OPTIONAL: BTRFS PVE storage pool:
+      btrfs subvolume create /mnt/@pve-local-btrfs
 
       # Move home dir:
       mv /mnt/@/home/* /mnt/@home/
@@ -368,8 +370,10 @@
       ```
       # Update the line:                                                                       v (instead of `@rootfs`)
       /dev/mapper/gg--deb--vm--vg-root /               btrfs   relatime,compress,ssd,discard,subvol=@ 0       0
-      # Add the line:                                                                           vvvv
+      # Add the line 4 home:                                                                         vvv
       /dev/mapper/gg--deb--vm--vg-root /home           btrfs   relatime,compress,ssd,discard,subvol=@home 0       0
+      # OPTIOANL 4 PVE BTRFS STORAGE POOL: vvv                                                                          vvv
+      /dev/mapper/gg--deb--vm--vg-root /var/lib/pve/local-btrfs           btrfs   relatime,compress,ssd,discard,subvol=@pve-local-btrfs 0       0
       ```
   - Generate new initramfs (using dracut) + update bootloader:
     - ```bash

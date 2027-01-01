@@ -10,6 +10,7 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_truedockernas" {
 
   agent {
     enabled = true
+    trim = true # QEMU Guest Agent triggers `fstrim` (within VM) after moving a disk or cloning a VM
   }
 
   machine = "q35" # 4 reliable PCIe passthrough
@@ -17,6 +18,7 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_truedockernas" {
   bios = "ovmf" # UEFI boot
   efi_disk {
     datastore_id      = var.proxmox_storage_local_id
+    file_format  = "raw"
     type              = "4m"
     pre_enrolled_keys = false # Disable Secure Boot
   }

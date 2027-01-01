@@ -2,15 +2,11 @@
 ##
 # SEE: https://pve.proxmox.com/wiki/Install_Proxmox_VE_on_Debian_13_Trixie
 ##
-- name: Networking config -- Static IP
-  block:
-    - name: Add hostname which resolves 2 host's IP address
-      ansible.builtin.lineinfile:
-        path: /etc/hosts
-        line: "{{ static_host_ip }} {{ hostname }}"
-        regexp: "^{{ static_host_ip }}\\s+{{ hostname }}"
-
-    # TODO: `ifupdown` (`/etc/network/interfaces`) -> `ifreload -a`
+- name: Add hostname which resolves 2 host's IP address
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    line: "{{ static_host_ip }} {{ hostname }}"
+    regexp: "^{{ static_host_ip }}\\s+{{ hostname }}"
   become: true
 
 # NOTE: Investigate deps:
@@ -171,6 +167,6 @@
         owner: root
         group: root
         mode: '0644'
-      when: ansible_default_ipv4.interface != 'vmbr0' # Otherwise `ansible_default_ipv4.address` would be wrong
+      when: ansible_default_ipv4.interface != 'vmbr0' # Otherwise `ansible_default_ipv4.interface` would be wrong
   notify: ifupdown2 - Reload config
   become: true

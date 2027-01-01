@@ -2,21 +2,8 @@ locals {
   vm_id = 202
 }
 
-##################################  ISOs  ##################################
-resource "proxmox_download_file" "homeserver_img_ubuntu" {
-  content_type = "iso"
-  url          = "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img"
-
-  datastore_id = var.proxmox_storage_local_id
-  node_name    = var.proxmox_host_node_name
-
-  overwrite           = false # Prevent re-downloading when daily image changes
-  #overwrite_unmanaged = true
-}
-
-##################################  VMs  ##################################
 resource "proxmox_virtual_environment_vm" "homeserver_vm_devel" {
-  name        = "${var.proxmox_host_node_name}-devel-vm"
+  name        = "${var.proxmox_host_node_name}-devel"
   description = "Devel VM"
 
   node_name = var.proxmox_host_node_name
@@ -24,15 +11,12 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_devel" {
   vm_id   = local.vm_id
   on_boot = true
 
-  agent {
-    enabled = true
-  }
-
   machine = "q35"
 
   bios = "ovmf"
   efi_disk {
     datastore_id      = var.proxmox_storage_local_id
+    file_format       = "raw"
     type              = "4m"
     pre_enrolled_keys = false # Disable Secure Boot
   }
@@ -63,19 +47,23 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_devel" {
 
   # Cloud-Init
   initialization {
-    datastore_id = var.proxmox_storage_local_id
+    datastore_id        = var.proxmox_storage_local_id
+    vendor_data_file_id = proxmox_virtual_environment_file.homeserver_snippet_ubuntu_cloudinit_qemu_agent.id
+
+    file_format = "raw"
+
+    user_account {
+      username = var.proxmox_vm_cloudinit_user
+      password = var.proxmox_vm_cloudinit_pw
+      keys     = [trimspace(file(var.proxmox_vm_cloudinit_ssh_pkey))]
+    }
+
     ip_config {
       ipv4 {
         #address = "dhcp"
         address = "${var.proxmox_network_ipv4_prefix_octets}.${local.vm_id}/24"
         gateway = "${var.proxmox_network_ipv4_prefix_octets}.${var.proxmox_network_gateway_octet}"
       }
-    }
-
-    user_account {
-      username = var.proxmox_vm_cloudinit_user
-      password = var.proxmox_vm_cloudinit_pw
-      keys     = [trimspace(file(var.proxmox_vm_cloudinit_ssh_pkey))]
     }
   }
 
@@ -87,5 +75,10 @@ resource "proxmox_virtual_environment_vm" "homeserver_vm_devel" {
 
   operating_system {
     type = "l26"
+  }
+
+  agent {
+    enabled = true
+    trim    = true # QEMU Guest Agent triggers `fstrim` (within VM) after moving a disk or cloning a VM
   }
 }

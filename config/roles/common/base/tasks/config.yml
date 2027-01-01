@@ -26,14 +26,29 @@
 
 # NOTE: Verify `sudo -l`
 # TODO: Replace w/ `community.general.sudoers` once Darwin works
-- name: Enable password-less `sudo`
-  # NOTE: SYNTAX: `who hosts=(runas_user:runas_group) NOPASSWD: commands`
-  ansible.builtin.template:
-    src: passwordless_sudo.j2
-    dest: "/etc/sudoers.d/99-{{ user.name }}-nopasswd" # Will override values in `/etc/sudoers.d/90-cloud-init-users` (last match wins)
-    owner: root
-    group: "{{ 'wheel' if ansible_facts.os_family == 'Darwin' else 'root' }}"
-    mode: 0440
-    validate: visudo -cf %s
+- name: Configure password-less `sudo`
+  block:
+    - name: Disable password-less `sudo`
+      ansible.builtin.file:
+        path: "/etc/sudoers.d/99-{{ user.name }}-nopasswd"
+        state: "absent"
+      when: passwordless_sudo | default(False) == False
+
+    - name: Enable password-less `sudo`
+      ansible.builtin.template:
+        # NOTE: SYNTAX: `who hosts=(runas_user:runas_group) NOPASSWD: commands`
+        # NOTE: `commands` -- DEBUG/CHECK:
+        #   - ~~`sudo journalctl _COMM=sudo -n 10 --no-pager`~~
+        #   - ```
+        #     echo 'Defaults logfile="/var/log/sudo.log"' | sudo tee /etc/sudoers.d/00-logging
+        #     sudo chmod 0440 /etc/sudoers.d/00-logging
+        #     sudo cat /var/log/sudo.log
+        #     ```
+        src: passwordless_sudo.j2
+        dest: "/etc/sudoers.d/99-{{ user.name }}-nopasswd" # Will override values in `/etc/sudoers.d/90-cloud-init-users` (last match wins)
+        owner: root
+        group: "{{ 'wheel' if ansible_facts.os_family == 'Darwin' else 'root' }}"
+        mode: 0440
+        validate: visudo -cf %s
+      when: passwordless_sudo | default(False)
   become: true
-  when: passwordless_sudo_enabled | default(False)

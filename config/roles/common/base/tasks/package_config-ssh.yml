@@ -58,10 +58,9 @@
         key: "{{ auth_host.key }}"
         #key_options: 'no-port-forwarding,from="10.0.1.1"'
         state: present
-      with_items: "{{ sshd.authorized_keys }}"
+      with_items: "{{ sshd.authorized_keys | default([]) }}"
       loop_control:
         loop_var: auth_host
-      when: sshd.authorized_keys is defined
 
     - name: Allow client 2 pass locale environment variables
       ansible.builtin.lineinfile:
@@ -73,7 +72,7 @@
   become: true
   when:
     - sshd is defined
-    - not (sshd.enabled is defined and sshd.enabled == False)
+    - sshd.enabled | default(True) == True
 
 - name: Uninstall/Disable ssh server
   block:
@@ -90,5 +89,5 @@
       when: ansible_facts.os_family == 'Darwin'
   become: true
   when:
-    - sshd is defined and sshd.enabled is defined
-    - sshd.enabled == False
+    - sshd is defined
+    - sshd.enabled | default(True) == False
