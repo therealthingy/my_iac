@@ -13,3 +13,28 @@
       ansible.builtin.include_role:
         name: geerlingguy.mac.homebrew
   when: ansible_facts.os_family == 'Darwin'
+
+- name: Configure Time Machine exclusions
+  block:
+    - name: TM -- Check exclusion status
+      ansible.builtin.command:
+        cmd: "tmutil isexcluded '{{ excl_path }}'"
+      changed_when: false
+      failed_when: false
+      loop: "{{ tm_exclusions }}"
+      loop_control:
+        loop_var: excl_path
+      register: tm_check
+      become: false
+
+    - name: TM -- Exclude
+      ansible.builtin.command:
+        cmd: "tmutil addexclusion -p '{{ excl_result.excl_path }}'"
+      when:
+        - "excl_result.rc == 0"
+        - "'[Included]' in excl_result.stdout"
+      loop: "{{ tm_check.results }}"
+      loop_control:
+        loop_var: excl_result
+      become: true
+  when: ansible_facts.os_family == 'Darwin'

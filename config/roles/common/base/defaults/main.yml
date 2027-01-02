@@ -1,2 +1,4 @@
 ---
 locale: en_US.UTF-8
+
+tm_exclusions: ["/opt/homebrew"]
