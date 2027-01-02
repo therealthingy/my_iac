@@ -45,10 +45,10 @@
               value: "no"
             # Enable/Disable X11 forwarding:
             - key: "X11Forwarding"
-              value: "{{ sshd.x11_enabled | default('no', true) }}"
+              value: "{{ 'yes' if sshd.x11_enabled | default(false) else 'no' }}"
             # Change ssh port:
             - key: "Port"
-              value: "{{ sshd.port | default('22', true) }}"
+              value: "{{ sshd.port | default(22) }}"
           loop_control:
             loop_var: common_ssh_item
 

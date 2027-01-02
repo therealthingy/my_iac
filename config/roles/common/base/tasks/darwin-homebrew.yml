@@ -24,7 +24,7 @@
       loop: "{{ tm_exclusions }}"
       loop_control:
         loop_var: excl_path
-      register: tm_check
+      register: cmd_tm_check
       become: false
 
     - name: TM -- Exclude
@@ -33,7 +33,7 @@
       when:
         - "excl_result.rc == 0"
         - "'[Included]' in excl_result.stdout"
-      loop: "{{ tm_check.results }}"
+      loop: "{{ cmd_tm_check.results }}"
       loop_control:
         loop_var: excl_result
       become: true
