@@ -48,7 +48,7 @@
     force: true
   loop_control:
     loop_var: hook
-  with_items:
+  loop:
     - /etc/kernel/postinst.d/zz-proxmox-boot # Installed by `proxmox-kernel-helper`
     - /etc/kernel/postrm.d/zz-proxmox-boot
     - /etc/kernel/postinst.d/zz-update-grub
@@ -82,7 +82,7 @@
             vtype: string
           loop_control:
             loop_var: deb_answer
-          with_items:
+          loop:
             - question: postfix/mailname
               value: "{{ ansible_fqdn }}" # TODO: Revise
             - question: postfix/main_mailer_type

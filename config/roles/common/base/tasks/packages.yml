@@ -15,7 +15,7 @@
     #    group: '{{ user.group_name }}'
     #    mode: 0644
     #  become: false
-    #  with_items:
+    #  loop:
     #   # htop:
     #    - src: 'apps/htoprc'                                   # Config file which changes when using the UI
     #      dest: '/{{ os_homedir }}/{{ user.name }}/.htoprc'
@@ -133,7 +133,7 @@
 #    mode: 0755
 #  loop_control:
 #    loop_var: script
-#  with_items:
+#  loop:
 #    #- name: linux/luks-sparse_helper # LUKS sparse file helper
 #    # TODO: DOESN'T WORK on Pi w/ dropbear   (results in "Error: Timeout reached while waiting for askpass.")
 #    - name: linux/luks-passwordless_reboot # LUKS passwordless reboot

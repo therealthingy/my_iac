@@ -13,7 +13,7 @@
     path: "{{ common_nvim_alt.path }}"
   loop_control:
     loop_var: common_nvim_alt
-  with_items:
+  loop:
     #- name: editor
     #  link: /usr/bin/editor
     #  path: /usr/bin/nvim

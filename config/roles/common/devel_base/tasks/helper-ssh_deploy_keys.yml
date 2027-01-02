@@ -18,7 +18,7 @@
         content: "{{ ssh_key.sk }}"
         dest: "/{{ os_homedir }}/{{ user.name }}/.ssh/{{ subdir | default(omit) }}/{{ ssh_key.host }}"
         mode: 0600
-      with_items: "{{ ssh_keys }}"
+      loop: "{{ ssh_keys }}"
       loop_control:
         loop_var: ssh_key
 
@@ -27,7 +27,7 @@
         content: "{{ ssh_key.pk }}"
         dest: "/{{ os_homedir }}/{{ user.name }}/.ssh/{{ subdir | default(omit) }}/{{ ssh_key.host }}.pub"
         mode: 0644
-      with_items: "{{ ssh_keys }}"
+      loop: "{{ ssh_keys }}"
       loop_control:
         loop_var: ssh_key
 

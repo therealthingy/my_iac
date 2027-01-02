@@ -58,7 +58,7 @@
       community.general.homebrew_cask:
         name: "{{ homebrew_cask }}"
         state: latest
-      with_items:
+      loop:
         # Media
         - iina
         - vlc

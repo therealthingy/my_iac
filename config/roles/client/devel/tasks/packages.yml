@@ -5,7 +5,7 @@
       community.general.homebrew_cask:
         name: "{{ homebrew_cask }}"
         state: latest
-      with_items:
+      loop:
         # Network
         - wireshark-app
       #sudo_password: "{{ ansible_become_pass }}"   TODO: Doesn't work when not passwordless: https://github.com/ansible-collections/community.general/issues/4957
@@ -102,7 +102,7 @@
       community.general.homebrew_cask:
         name: "{{ homebrew_cask }}"
         state: latest
-      with_items:
+      loop:
         # Development/DB
         - db-browser-for-sqlite
         - sequel-ace
@@ -129,7 +129,7 @@
         state: latest
         install_deps: true
         executable: pipx
-      with_items:
+      loop:
         # MISC. tools
         - ansible
       loop_control:
@@ -141,7 +141,7 @@
         state: inject
         inject_packages: "{{ package.packages }}"
         executable: pipx
-      with_items:
+      loop:
         - name: "ansible"
           packages: ["ansible-lint[yamllint]"]
       loop_control:
@@ -162,7 +162,7 @@
       community.general.homebrew_cask:
         name: "{{ homebrew_cask }}"
         state: latest
-      with_items:
+      loop:
         - anki
       loop_control:
         loop_var: homebrew_cask

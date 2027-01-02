@@ -45,7 +45,7 @@
     clone: true
     depth: 1
     update: true
-  with_items:
+  loop:
     - "zsh-syntax-highlighting"
     - "zsh-autosuggestions"
   loop_control:
@@ -76,7 +76,7 @@
     owner: "{{ user.name }}"
     group: "{{ user.group_name }}"
     mode: 0644
-  with_items:
+  loop:
     - src: "apps/zsh/zshenv.j2"
       dest_file: ".zshenv"
     - src: "apps/zsh/p10k.j2"
@@ -89,7 +89,7 @@
   ansible.builtin.template:
     src: "{{ config_file.src }}"
     dest: "/{{ os_homedir }}/{{ user.name }}/.config/zsh/{{ config_file.dest_file }}"
-  with_items:
+  loop:
     - src: "apps/zsh/lscolors.sh.j2"
       dest_file: "lscolors.sh"
     - src: "apps/zsh/zshrc.j2"

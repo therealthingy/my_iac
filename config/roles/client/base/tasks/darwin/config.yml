@@ -50,7 +50,7 @@
     - ansible.builtin.include_tasks: darwin/util-systemsetup.yml
       loop_control:
         loop_var: systemsetup_setting
-      with_items:
+      loop:
         - setting: restartfreeze
           value: "Off"
         # Power settings
@@ -83,7 +83,7 @@
         value: "{{ item.value }}"
         check_type: false
         state: present
-      with_items:
+      loop:
         - domain: "com.apple.smartcharging.topoffprotection"
           key: "enabled"
           value: "false"
@@ -104,7 +104,7 @@
         value: "{{ not apple_intelligence_disabled }}"
         check_type: false
         state: present
-      with_items:
+      loop:
         # Localized writing, editing, and summary engines
         - "allowWritingTools"
         - "allowMailSummary"
@@ -128,7 +128,7 @@
         array_add: "{{ item.array_add if item.array_add is defined else false }}"
         state:  "{{ item.state if item.state is defined else 'present' }}"
         check_type: false
-      with_items:
+      loop:
         # --  Audio  --
         - domain: "NSGlobalDomain" # Play feedback when volume is changed; default
           key: "com.apple.sound.beep.feedback"
@@ -919,7 +919,7 @@
         host: currentHost
         check_type: false
         state: present
-      with_items:
+      loop:
         # Trackpad -> Point & Click
         - domain: "NSGlobalDomain" # Tap 2 Click (II)
           key: "com.apple.mouse.tapBehavior"
@@ -987,13 +987,13 @@
     #        check_type: false
     #        state: present
     #      # NOTE: Find out product & vendor id: `ioreg -p IOUSB -c IOUSBDevice | grep -e class -e idVendor -e idProduct`
-    #      with_items: "{{ usb_windows_keyboards }}"
+    #      loop: "{{ usb_windows_keyboards }}"
     #      when: usb_windows_keyboards is defined
     #
     - ansible.builtin.include_tasks: darwin/util-plistbuddy.yml
       loop_control:
         loop_var: plist_setting
-      with_items:
+      loop:
         # Size of icons on the desktop and in other icon views; default: `64`
         - key: ":DesktopViewSettings:IconViewSettings:iconSize"
           value: "32"
@@ -1072,7 +1072,7 @@
     mode: 0755
   loop_control:
     loop_var: workflow_file
-  with_items:
+  loop:
     - "Combine PDFs.workflow"
     - "Convert PDFs to images.workflow"
     - "MP4 to MP3.workflow"

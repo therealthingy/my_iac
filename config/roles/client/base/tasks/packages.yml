@@ -38,7 +38,7 @@
   community.general.homebrew_cask:
     name: "{{ homebrew_cask }}"
     state: latest
-  with_items:
+  loop:
     # Office
     - drawio
     - slidepilot
@@ -68,7 +68,7 @@
       community.general.homebrew_cask:
         name: "{{ homebrew_cask }}"
         state: latest
-      with_items:
+      loop:
         # Package
         - keka
         - pacifist
@@ -155,7 +155,7 @@
       community.general.homebrew_cask:
         name: "{{ homebrew_cask }}"
         state: latest
-      with_items:
+      loop:
         # Internet/Browsers
         - tor-browser
       loop_control:
@@ -169,7 +169,7 @@
       community.general.homebrew_cask:
         name: "{{ homebrew_cask }}"
         state: latest
-      with_items:
+      loop:
         # Security
         - dhs
         - knockknock

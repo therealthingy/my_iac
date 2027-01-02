@@ -23,7 +23,7 @@
             owner: root
             group: wheel
             mode: 0644
-          with_items:
+          loop:
             - header
             - blacklist.list
             - whitelist.list

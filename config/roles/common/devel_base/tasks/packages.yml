@@ -18,7 +18,7 @@
             state: latest
             install_deps: true
             executable: pipx
-          with_items:
+          loop:
             # VSCode   (TODO: ALSO REQUIRED 4 HELIX ??!)
             - ruff # Python formatter + linter
             - cmakelang # `cmake-format`
@@ -31,7 +31,7 @@
             state: inject
             inject_packages: "{{ package.packages }}"
             executable: pipx
-          with_items:
+          loop:
             - name: "cmakelang"
               packages: ["pyyaml"] # TODO: OTHERWISE: "❯ cmake-format --dump-config yaml"  results in "ModuleNotFoundError: No module named 'yaml'"
           loop_control:

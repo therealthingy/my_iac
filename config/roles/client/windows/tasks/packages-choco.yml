@@ -24,7 +24,7 @@
 
 - name: Install packages
   include_tasks: util-choco.yml
-  with_items: "{{ choco_packages }}"
+  loop: "{{ choco_packages }}"
   loop_control:
     loop_var: choco_package
 
@@ -32,7 +32,7 @@
   include_tasks: util-choco.yml
   vars:
     package: choco_package
-  with_items: "{{ choco_packages }}"
+  loop: "{{ choco_packages }}"
   loop_control:
     loop_var: choco_package
   when: ansible_facts.virtualization_role != 'guest'

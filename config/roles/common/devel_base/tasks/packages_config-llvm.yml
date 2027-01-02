@@ -45,7 +45,7 @@
                 name: "{{ symlink }}"
                 link: "/usr/bin/{{ symlink }}"
                 path: "/usr/bin/{{ symlink }}-{{ llvm_apt_version }}"
-              with_items:
+              loop:
                 - clang
                 - clang++
                 - clangd

@@ -28,7 +28,7 @@
     name: "{{ symlink }}"
     link: "/usr/bin/{{ symlink }}"
     path: "/usr/bin/{{ symlink }}3"
-  with_items:
+  loop:
     - python
     - pip
   loop_control:

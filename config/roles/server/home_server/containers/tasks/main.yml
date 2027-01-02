@@ -17,7 +17,7 @@
   ansible.builtin.include_tasks: helper-setup_containers.yml
   loop_control:
     loop_var: container
-  with_items:
+  loop:
     - name: nginx-helloworld
       startup: False
       compose:

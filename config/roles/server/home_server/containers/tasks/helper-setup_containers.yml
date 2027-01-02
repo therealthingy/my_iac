@@ -24,7 +24,7 @@
         mode: 0755
       loop_control: # AGAIN: Doesn't work on `block`, thus duplicated
         loop_var: conf_file
-      with_items: "{{ container.config_files }}"
+      loop: "{{ container.config_files }}"
 
     - name: "Container {{ container.name }}: Copy file"
       ansible.builtin.template:
@@ -33,7 +33,7 @@
         mode: '{{ conf_file.mode | default("0640", true) }}'
       loop_control:
         loop_var: conf_file
-      with_items: "{{ container.config_files }}"
+      loop: "{{ container.config_files }}"
   become: false
   when: container.config_files is defined
 
@@ -44,7 +44,7 @@
     mode: 0755
   loop_control:
     loop_var: volume
-  with_items: "{{ container.volumes }}"
+  loop: "{{ container.volumes }}"
   become: false
   when: container.volumes is defined
 

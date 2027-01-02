@@ -7,7 +7,7 @@
           community.general.homebrew_cask:
             name: "{{ homebrew_cask }}"
             state: latest
-          with_items:
+          loop:
             # Media
             #- mediahuman-audio-converter
             #- musicbrainz-picard
@@ -29,7 +29,7 @@
           community.general.homebrew_cask:
             name: "{{ homebrew_cask }}"
             state: latest
-          with_items:
+          loop:
             # Media
             - digikam
               #sudo_password: "{{ ansible_become_pass }}"   TODO: Doesn't work when not passwordless: https://github.com/ansible-collections/community.general/issues/4957
@@ -44,7 +44,7 @@
           community.general.homebrew_cask:
             name: "{{ homebrew_cask }}"
             state: latest
-          with_items:
+          loop:
             # Design
             #- inkscape
             - paintbrush
@@ -60,7 +60,7 @@
           community.general.homebrew_cask:
             name: "{{ homebrew_cask }}"
             state: latest
-          with_items:
+          loop:
             # Social
             - netnewswire
             # TODO: 'textual'  (IRC client)
@@ -75,7 +75,7 @@
           community.general.homebrew_cask:
             name: "{{ homebrew_cask }}"
             state: latest
-          with_items:
+          loop:
             # Internet/Tools
             - qbittorrent
             #- cyberduck
@@ -91,7 +91,7 @@
           community.general.homebrew_cask:
             name: "{{ homebrew_cask }}"
             state: latest
-          with_items:
+          loop:
             # Misc
             - keycastr
           loop_control:
@@ -109,7 +109,7 @@
       community.general.homebrew_cask:
         name: "{{ homebrew_cask }}"
         state: latest
-      with_items:
+      loop:
         - rectangle   # TODO: Remove once snapping in "thirds" is supported
         - bitwarden
         #- fsnotes

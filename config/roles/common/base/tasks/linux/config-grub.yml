@@ -22,7 +22,7 @@
         path: /etc/default/grub
         regexp: "^#?{{ item.key }}={{ item.regexp }}$"
         line: "{{ item.key }}={{ item.value }}"
-      with_items:
+      loop:
         - key: "GRUB_TIMEOUT_STYLE"
           value: "{{ 'menu' if grub_menu_show else 'hidden' }}"
           regexp: '\w+'

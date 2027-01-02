@@ -128,7 +128,7 @@
             key: "{{ gnome_setting.key }}"
             value: "{{ gnome_setting.value }}"
             state: "{{ gnome_setting.state }}"
-          with_items:
+          loop:
             # !!  BE AWARE: Schema for gtk (used by `gsettings`): `org.gtk.Settings.FileChooser` v.s. Path (used by dconf editor and Ansible module): `org.gtk.settings.file-chooser`  !!
             # --  General settings  --
             - key: "/org/gnome/desktop/input-sources/sources"
@@ -276,7 +276,7 @@
             key: "{{ gnome_setting.key }}"
             value: "{{ gnome_setting.value }}"
             state: "{{ gnome_setting.state }}"
-          with_items:
+          loop:
             - key: "/org/gnome/settings-daemon/plugins/color/night-light-enabled"
               value: "true"
               state: present
@@ -300,7 +300,7 @@
             key: "{{ gnome_setting.key }}"
             value: "{{ gnome_setting.value }}"
             state: "{{ gnome_setting.state }}"
-          with_items:
+          loop:
             # -  Power  -
             - key: "/org/gnome/settings-daemon/plugins/power/sleep-inactive-ac-type"
               value: "'nothing'"
@@ -325,7 +325,7 @@
     key: "{{ telemetry_key.key }}"
     value: "{{ telemetry_key.value }}"
     state: "{{ telemetry_key.state }}"
-  with_items:
+  loop:
     - key: "/com/ubuntu/update-notifier/show-apport-crashes"
       value: "false"
       state: present
@@ -380,7 +380,7 @@
             key: "{{ gnome_setting.key }}"
             value: "{{ gnome_setting.value }}"
             state: "{{ gnome_setting.state }}"
-          with_items:
+          loop:
             - key: "/org/gnome/shell/extensions/clipboard-history/private-mode"
               value: "true"
               state: present

@@ -51,7 +51,7 @@
             state: stopped
             enabled: false
           failed_when: false
-          with_items:
+          loop:
             - hciuart.service
             #            - bluealsa.service
             - bluetooth.service
@@ -61,7 +61,7 @@
             path: "{{ firmware_config_file }}"
             regexp: "^(#)?dtoverlay={{ item }}"
             line: "dtoverlay={{ item }}"
-          with_items:
+          loop:
             - disable-bt
             - disable-wifi
 
@@ -70,7 +70,7 @@
         path: "{{ firmware_config_file }}"
         regexp: "^(#)?dtparam={{ item.key }}={{ item.value }}"
         line: "dtparam={{ item.key }}={{ item.value }}"
-      with_items:
+      loop:
         # Disable activity LED
         - key: "act_led_trigger"
           value: "none"
@@ -93,7 +93,7 @@
     path: "{{ firmware_config_file }}"
     regexp: "^(#)?{{ item.key }}="
     line: "{{ item.key }}={{ item.value }}"
-  with_items:
+  loop:
     - key: "over_voltage" # Optimize HW: Over Voltage
       value: "4"
     - key: "arm_freq" # Optimize HW: CPU freq
@@ -121,7 +121,7 @@
 #    path: '{{ firmware_config_file }}'
 #    regexp: '^(#)?dtparam={{ item.key }}={{ item.value }}'
 #    line: 'dtparam={{ item.key }}={{ item.value }}'
-#  with_items:
+#  loop:
 #    - key: 'eee'
 #      value: 'off'
 #  become: true
@@ -215,7 +215,7 @@
 #        group: 'root'
 #        mode: 0755
 #        remote_src: true
-#      with_items:
+#      loop:
 #        - dest_dir: '/usr/local/bin'
 #          file: 'fan_control'
 #        - dest_dir: '/etc/systemd/system'

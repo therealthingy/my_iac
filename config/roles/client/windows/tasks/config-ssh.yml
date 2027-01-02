@@ -12,7 +12,7 @@
         path: C:\ProgramData\ssh\sshd_config
         regexp: "^#?{{ common_ssh_item.key }}"
         line: "{{ common_ssh_item.key }} {{ common_ssh_item.value }}"
-      with_items:
+      loop:
         # Disable root login:
         - key: "PermitRootLogin"
           value: "no"

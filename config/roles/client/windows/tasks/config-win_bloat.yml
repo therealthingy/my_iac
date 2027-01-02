@@ -8,7 +8,7 @@
     state: "{{ hklm_key.state | default('present') }}"
   loop_control:
     loop_var: hklm_key
-  with_items:
+  loop:
     # -- Privacy --
     # Disable sharing of handwriting data
     - path_wo_hklm: SOFTWARE\Policies\Microsoft\Windows\TabletPC
@@ -375,7 +375,7 @@
         data: 3
         type: dword
         state: present
-        
+
     - name: M$ Account - Disable M$ Account Sign-in Assistant service
       ansible.windows.win_service:
         name: wlidsvc
@@ -392,7 +392,7 @@
     state: present
   loop_control:
     loop_var: hklm_key
-  with_items:
+  loop:
     # Turn off
     - name: RemoveWindowsStore
       data: 1
@@ -417,7 +417,7 @@
     state: present
   loop_control:
     loop_var: hklm_key
-  with_items:
+  loop:
     # M$ Consumer Experiences - Disable
     - name: DisableWindowsConsumerFeatures
       data: 1

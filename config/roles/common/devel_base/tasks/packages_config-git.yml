@@ -24,7 +24,7 @@
     name: "{{ git_config_var.name }}"
     value: "{{ git_config_var.value }}"
     scope: global
-  with_items:
+  loop:
     #- name: core.excludesfile
     #  value: ~/.gitignore
     #  scope: global
@@ -83,7 +83,7 @@
     name: "{{ git_config_var.name }}"
     value: "{{ git_config_var.value }}"
     scope: global
-  with_items:
+  loop:
     - name: user.name
       value: "{{ git_config.name }}"
     - name: user.email

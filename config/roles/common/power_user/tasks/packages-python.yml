@@ -15,6 +15,6 @@
     executable: pipx
   loop_control:
     loop_var: pip_package
-  with_items:
+  loop:
     - pip-review # NOTE: 2 check for updates, use: `pip-review --local --auto`
   become: false

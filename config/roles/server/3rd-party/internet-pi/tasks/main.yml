@@ -8,10 +8,10 @@
           ansible.builtin.stat:
             path: "./roles/server/3rd-party/internet-pi/.git/"
           register: git_already_cloned
-          
+
         - name: Clone it  (in a hacky way 2 avoid git non-empty dir err)
           ansible.builtin.shell: "{{ item }}"
-          with_items:
+          loop:
             - git init
             - git remote add origin https://github.com/geerlingguy/internet-pi.git
             - git pull origin master
@@ -36,7 +36,7 @@
                     replace: "{{ grafana_docker_compose_item.line }}"
                   loop_control:
                     loop_var: grafana_docker_compose_item
-                  with_items:
+                  loop:
                     - regex: "- front-tier$"
                       line: "- {{ reverse_proxy_docker_network }}"
                     - regex: '^    ports:\n      - 9090:9090$\n'
@@ -80,7 +80,7 @@
                         - com.centurylinklabs.watchtower.enable=true
               loop_control:
                 loop_var: config_cred_item
-              with_items:
+              loop:
                 - "prom/prometheus"
                 - "prom/blackbox-exporter"
                 - "miguelndecarvalho/speedtest-exporter"

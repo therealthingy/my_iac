@@ -20,7 +20,7 @@
         path: /etc/default/locale
         regexp: '^{{ common_locale_fix_item }}="?{{ locale }}"?$'
         line: "{{ common_locale_fix_item }}={{ locale }}"
-      with_items:
+      loop:
         - "LANG"
         - "LC_ALL"
       loop_control:

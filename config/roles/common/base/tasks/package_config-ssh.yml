@@ -30,7 +30,7 @@
             regexp: "^#?{{ common_ssh_item.key }}"
             line: "{{ common_ssh_item.key }} {{ common_ssh_item.value }}"
             validate: "/usr/sbin/sshd -T -f %s"
-          with_items:
+          loop:
             # Disable root login:
             - key: "PermitRootLogin"
               value: "no"
@@ -58,7 +58,7 @@
         key: "{{ auth_host.key }}"
         #key_options: 'no-port-forwarding,from="10.0.1.1"'
         state: present
-      with_items: "{{ sshd.authorized_keys | default([]) }}"
+      loop: "{{ sshd.authorized_keys | default([]) }}"
       loop_control:
         loop_var: auth_host
 

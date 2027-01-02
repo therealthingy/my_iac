@@ -57,7 +57,7 @@
             name: "{{ symlink }}"
             link: "/usr/bin/{{ symlink }}"
             path: "/usr/bin/{{ symlink }}-{{ gcc_apt_version }}"
-          with_items:
+          loop:
             - gcc
             - g++
           loop_control:

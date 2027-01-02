@@ -14,7 +14,7 @@
       community.general.homebrew_cask:
         name: "{{ homebrew_cask }}"
         state: latest
-      with_items:
+      loop:
         # Office/LaTeX
         - mactex # basictex
         #- bibdesk    # (already contained in mactex full)
@@ -77,7 +77,7 @@
                 type: "{{ skin_conf_item.type }}"
                 value: "{{ skin_conf_item.value }}"
                 state: present
-              with_items:
+              loop:
                 - key: "SKAutoReloadFileUpdate" # Auto reload file when changed  (in case it doesn't work: Skim -> Preferences -> Sync -> Check 4 file changes + Reload automatically)
                   value: "true"
                   type: "bool"
@@ -96,7 +96,7 @@
 #  ansible.builtin.include_tasks: package-latex-install_globally.yml
 #  loop_control:
 #    loop_var: latex_package
-#  with_items:
+#  loop:
 #    - xindy
 #    - biber
 #

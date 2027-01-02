@@ -38,7 +38,7 @@
                 state: latest
                 install_deps: true
                 executable: pipx
-              with_items:
+              loop:
                 # Helix
                 - python-lsp-server
                 - debugpy
@@ -53,7 +53,7 @@
                 state: inject
                 inject_packages: "{{ package.packages }}"
                 executable: pipx
-              with_items:
+              loop:
                 - name: "python-lsp-server"
                   packages: ["python-lsp-ruff", "python-lsp-black"]
               loop_control:
@@ -73,7 +73,7 @@
           ansible.builtin.template:
             src: "apps/helix/{{ item }}.j2"
             dest: "/{{ os_homedir }}/{{ user.name }}/.config/helix/{{ item }}"
-          with_items:
+          loop:
             - config.toml
             - languages.toml
       become: false

@@ -16,7 +16,7 @@
       failed_when: false
       loop_control:
         loop_var: cloud_init_service
-      with_items:
+      loop:
         - cloud-init.service
         - cloud-init-local.service
         - cloud-init.target
@@ -28,7 +28,7 @@
         state: absent
       loop_control:
         loop_var: cloud_init_file
-      with_items:
+      loop:
         - /etc/systemd/system/cloud-init.service
         - /etc/systemd/system/cloud-init.target.wants
         - /etc/systemd/system/cloud-init-local.service

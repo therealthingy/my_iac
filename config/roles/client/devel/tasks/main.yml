@@ -10,7 +10,7 @@
         #owner: '{{ script_file.owner }}'
         #group: '{{ script_file.group }}'
         mode: 0755
-      with_items:
+      loop:
         - src: "git-update_repos"
           dest_dir: "/{{ os_homedir }}/{{ user.name }}/.local/bin/"
       loop_control:

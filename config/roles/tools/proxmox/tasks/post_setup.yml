@@ -35,7 +35,7 @@
     enabled: false
   loop_control:
     loop_var: ha_service
-  with_items:
+  loop:
     - pve-ha-lrm
     - pve-ha-crm
   become: true

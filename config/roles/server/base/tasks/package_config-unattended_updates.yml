@@ -18,7 +18,7 @@
         mode: 0644
       loop_control:
         loop_var: unattended_update_config_file
-      with_items:
+      loop:
         - 02confirmconfchanges
         - 20auto-upgrades
         - 52unattended-upgrades-overrides   # overrides 4 distro managed `50unattended-upgrades`
